@@ -1,0 +1,177 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CopyAndDisclaimer from '../../components/CopyAndDisclaimer.astro';
+import { SITE } from '../../config/site';
+import { GUIAS_IRS } from '../../data/guides';
+
+const faqs = [
+  {
+    q: '¿Las guías están actualizadas para los impuestos que se declaran en 2027?',
+    a: 'Sí. Todas las cifras de deducción estándar ($16,100 soltero / $32,200 casados), Crédito por Hijos ($2,200 / ACTC $1,700), EITC y fechas Ley PATH corresponden al Año Fiscal 2026 que se declara en la primavera de 2027.',
+  },
+  {
+    q: '¿Necesito crear cuenta o dar mi SSN para usar las herramientas?',
+    a: 'No. Tanto las guías como la calculadora de reembolso IRS 2027 funcionan 100% en tu navegador sin registro ni envío de datos personales.',
+  },
+  {
+    q: '¿Qué guía conviene leer primero si tengo hijos y quiero saber cuándo pagan?',
+    a: 'Empieza por la guía de Fechas Ley PATH 2027 y el Crédito Tributario por Hijos ($2,200) para saber si tu depósito llega en 10 a 21 días o entre el 26 de febrero y el 3 de marzo de 2027.',
+  },
+];
+
+const itemListLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Guías de Impuestos y Reembolso IRS 2027 en Español',
+  numberOfItems: GUIAS_IRS.length,
+  itemListElement: GUIAS_IRS.map((g, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: g.h1,
+    url: `${SITE.url}/guides/${g.slug}/`,
+  })),
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Guías IRS 2027', item: `${SITE.url}/guides/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title="Guías de Impuestos y Reembolso IRS 2027"
+  description="5 guías prácticas en español sobre el IRS 2027: cuándo llega tu reembolso, fechas Ley PATH, Crédito por Hijos $2,200, ITIN y Formulario W-4."
+  jsonLd={[itemListLd, breadcrumbLd, faqLd]}
+>
+  <section class="bg-white border-b border-[#EEF0F3]">
+    <div class="mx-auto max-w-[1200px] px-4 sm:px-6 py-10 sm:py-14 space-y-5">
+      <nav aria-label="Migas de pan" class="text-[13px] text-[#5B616E] flex items-center gap-2">
+        <a href="/" class="hover:text-[#0052FF]">Inicio</a>
+        <span>/</span>
+        <span class="text-[#0A0B0D] font-medium">Guías IRS 2027</span>
+      </nav>
+      <span class="cb-badge">Centro de Conocimiento · Español EE. UU.</span>
+      <h1 class="cb-display text-[36px] sm:text-[52px] text-[#0A0B0D] max-w-4xl">
+        Guías Prácticas de Impuestos y Reembolso IRS 2027
+      </h1>
+      <p class="text-[17px] leading-relaxed text-[#5B616E] max-w-3xl">
+        Respuestas directas con cifras reales de <strong>irs.gov/es</strong> para preparar tu declaración 2027 sin pagar de más, entender la retención de la Ley PATH, aprovechar los $2,200 del Crédito por Hijos y llenar bien tu Formulario W-4.
+      </p>
+    </div>
+  </section>
+
+  <section class="bg-[#F5F7FA] py-12">
+    <div class="mx-auto max-w-[1200px] px-4 sm:px-6 space-y-10">
+      <!-- Guide Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {GUIAS_IRS.map((g) => (
+          <a
+            href={`/guides/${g.slug}/`}
+            class="group flex flex-col justify-between rounded-[24px] border border-[#DEE1E6] bg-white p-6 transition hover:border-[#0052FF]"
+          >
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="cb-badge">{g.categoria}</span>
+                <span class="text-[12px] text-[#7C828A]">{g.tiempoLectura}</span>
+              </div>
+              <h2 class="text-[20px] font-semibold text-[#0A0B0D] group-hover:text-[#0052FF] leading-snug">
+                {g.h1}
+              </h2>
+              <p class="text-[14px] leading-relaxed text-[#5B616E]">
+                {g.metaDesc}
+              </p>
+            </div>
+            <div class="mt-5 pt-3 border-t border-[#EEF0F3] text-[14px] font-semibold text-[#0052FF]">
+              Leer guía completa →
+            </div>
+          </a>
+        ))}
+      </div>
+
+      <!-- Quick Reference Table -->
+      <div class="space-y-3">
+        <h2 class="text-[26px] text-[#0A0B0D]">Resumen Rápido de Fechas y Créditos IRS 2027</h2>
+        <div class="cb-card overflow-x-auto">
+          <table class="cb-table">
+            <thead>
+              <tr>
+                <th>Tema Tributario 2027</th>
+                <th>Cifra o Fecha Clave</th>
+                <th>Guía Recomendada</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="font-semibold">Plazo estándar e-file depósito directo</td>
+                <td class="cb-num">10 a 21 días calendario</td>
+                <td><a href="/guides/cuando-llega-mi-reembolso-2027/" class="text-[#0052FF] underline">Cuándo llega el reembolso</a></td>
+              </tr>
+              <tr>
+                <td class="font-semibold">Liberación Ley PATH (EITC / ACTC)</td>
+                <td class="cb-num">26 feb – 3 mar 2027</td>
+                <td><a href="/guides/ley-path-fechas-2027/" class="text-[#0052FF] underline">Fechas Ley PATH 2027</a></td>
+              </tr>
+              <tr>
+                <td class="font-semibold">Crédito Tributario por Hijos (CTC)</td>
+                <td class="cb-num">$2,200 / hijo ($1,700 ACTC)</td>
+                <td><a href="/guides/credito-tributario-hijos-2027/" class="text-[#0052FF] underline">Crédito por Hijos 2027</a></td>
+              </tr>
+              <tr>
+                <td class="font-semibold">Crédito Otros Dependientes (ITIN)</td>
+                <td class="cb-num">$500 no reembolsable</td>
+                <td><a href="/guides/reembolso-con-itin-2027/" class="text-[#0052FF] underline">Declarar con ITIN 2027</a></td>
+              </tr>
+              <tr>
+                <td class="font-semibold">Ajuste de retención nómina W-4</td>
+                <td class="cb-num">Paso 2(c), Paso 3 y 4(c)</td>
+                <td><a href="/guides/como-llenar-w4-2027/" class="text-[#0052FF] underline">Cómo llenar el W-4</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="cb-card p-6 sm:p-8 space-y-3">
+        <h2 class="text-[22px] text-[#0A0B0D]">Cómo preparar tus documentos antes de declarar en 2027</h2>
+        <ul class="list-disc pl-5 space-y-2 text-[14px] leading-relaxed text-[#5B616E]">
+          <li>Reúne todos tus <strong class="text-[#0A0B0D]">Formularios W-2</strong> (los empleadores tienen hasta el 1 de febrero de 2027 para entregarlos) y cualquier 1099-NEC, 1099-INT o 1095-A.</li>
+          <li>Confirma en <a href="/tablas/" class="text-[#0052FF] underline">nuestras tablas IRS 2027</a> tu deducción estándar ($16,100 soltero / $24,150 cabeza de familia / $32,200 casados).</li>
+          <li>Simula tu resultado en la <a href="/#calculadora" class="text-[#0052FF] underline">calculadora de reembolso 2027</a> y revisa el <a href="/calendario/" class="text-[#0052FF] underline">calendario de pagos</a> antes de enviar.</li>
+        </ul>
+      </div>
+
+      <CopyAndDisclaimer
+        textoCopiar="Guías IRS 2027 en español: Cuándo llega tu reembolso (10-21 días), Ley PATH (26 feb - 3 mar 2027), CTC ($2,200/hijo), ITIN ($500 ODC) y Formulario W-4. Lee todas en https://reembolso2027.com/guides/"
+        etiquetaCopiar="Copiar índice de guías 2027"
+        ctaHref="/#calculadora"
+        ctaLabel="Ir a la calculadora IRS 2027 →"
+      />
+
+      <div class="space-y-4">
+        <h2 class="text-[24px] text-[#0A0B0D]">Preguntas frecuentes</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {faqs.map((f) => (
+            <div class="cb-card p-5 space-y-2">
+              <h3 class="text-[15px] font-semibold text-[#0A0B0D]">{f.q}</h3>
+              <p class="text-[14px] leading-relaxed text-[#5B616E]">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,233 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CopyAndDisclaimer from '../../components/CopyAndDisclaimer.astro';
+import AffiliateShowcase from '../../components/AffiliateShowcase.astro';
+import { SITE } from '../../config/site';
+
+const tramosTabla = [
+  { tasa: '10%', soltero: '$0 – $12,400', casado: '$0 – $24,800', hoh: '$0 – $17,700', mfs: '$0 – $12,400' },
+  { tasa: '12%', soltero: '$12,401 – $50,400', casado: '$24,801 – $100,800', hoh: '$17,701 – $67,450', mfs: '$12,401 – $50,400' },
+  { tasa: '22%', soltero: '$50,401 – $105,700', casado: '$100,801 – $211,400', hoh: '$67,451 – $105,700', mfs: '$50,401 – $105,700' },
+  { tasa: '24%', soltero: '$105,701 – $201,775', casado: '$211,401 – $403,550', hoh: '$105,701 – $201,750', mfs: '$105,701 – $201,775' },
+  { tasa: '32%', soltero: '$201,776 – $256,225', casado: '$403,551 – $512,450', hoh: '$201,751 – $256,200', mfs: '$201,776 – $256,225' },
+  { tasa: '35%', soltero: '$256,226 – $640,600', casado: '$512,451 – $768,700', hoh: '$256,201 – $640,600', mfs: '$256,226 – $384,350' },
+  { tasa: '37%', soltero: 'Más de $640,600', casado: 'Más de $768,700', hoh: 'Más de $640,600', mfs: 'Más de $384,350' },
+];
+
+const faqs = [
+  {
+    q: '¿Cuál es la diferencia entre tasa marginal y tasa efectiva?',
+    a: 'Tu tasa marginal es el porcentaje que pagas solo sobre el último dólar gravable (por ejemplo 22%). Tu tasa efectiva es el impuesto federal total dividido entre tu ingreso bruto total, que siempre es mucho menor (por ejemplo 8% a 10%).',
+  },
+  {
+    q: '¿La deducción estándar se resta antes de mirar la tabla de tramos?',
+    a: 'Sí. Primero restas aportes pre-tax (401k/HSA) y tu deducción estándar ($16,100 soltero, $24,150 cabeza de familia o $32,200 casados). Los tramos del 10% al 37% se aplican únicamente sobre el ingreso gravable restante.',
+  },
+  {
+    q: '¿Conviene detallar deducciones (Schedule A) o usar la deducción estándar 2027?',
+    a: 'Más del 88% de los contribuyentes en EE. UU. ahorra más usando la deducción estándar porque exige superar $16,100 (soltero) o $32,200 (casados) en intereses hipotecarios, donaciones e impuestos estatales (SALT) para que valga la pena detallar.',
+  },
+];
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'Tablas de Impuestos IRS 2027 y Deducción Estándar',
+  inLanguage: 'es-US',
+  dateModified: '2026-12-18',
+  author: { '@type': 'Organization', name: SITE.name },
+  publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Tablas IRS 2027', item: `${SITE.url}/tablas/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title="Tablas de Impuestos IRS 2027 y Deducción Estándar"
+  description="Consulta los 7 tramos federales del IRS 2027 (10% a 37%) y la deducción estándar ($16,100 soltero, $24,150 cabeza de familia, $32,200 casados)."
+  jsonLd={[articleLd, breadcrumbLd, faqLd]}
+>
+  <section class="bg-white border-b border-[#EEF0F3]">
+    <div class="mx-auto max-w-[1200px] px-4 sm:px-6 py-10 sm:py-14 space-y-5">
+      <nav aria-label="Migas de pan" class="text-[13px] text-[#5B616E] flex items-center gap-2">
+        <a href="/" class="hover:text-[#0052FF]">Inicio</a>
+        <span>/</span>
+        <span class="text-[#0A0B0D] font-medium">Tablas IRS 2027</span>
+      </nav>
+      <span class="cb-badge">Año Fiscal 2026 · Declaración Primavera 2027</span>
+      <h1 class="cb-display text-[36px] sm:text-[52px] text-[#0A0B0D] max-w-4xl">
+        Tablas de Impuestos IRS 2027 y Deducción Estándar Oficial
+      </h1>
+      <p class="text-[17px] leading-relaxed text-[#5B616E] max-w-3xl">
+        Para la temporada de impuestos 2027, la deducción estándar sube a <strong>$16,100</strong> para solteros, <strong>$24,150</strong> para cabeza de familia y <strong>$32,200</strong> para matrimonios en conjunto. Los 7 tramos federales progresivos mantienen sus tasas del <strong>10%, 12%, 22%, 24%, 32%, 35% y 37%</strong> con umbrales ajustados por inflación.
+      </p>
+    </div>
+  </section>
+
+  <!-- Quick Interactive Bracket Checker -->
+  <section class="bg-[#F5F7FA] py-10 border-b border-[#EEF0F3]">
+    <div class="mx-auto max-w-[1200px] px-4 sm:px-6">
+      <div class="cb-card p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <h2 class="text-[24px] sm:text-[28px] text-[#0A0B0D]">Verificador Instantáneo de Tramo IRS 2027</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="tab-estado" class="block text-[13px] font-semibold text-[#0A0B0D]">Estado civil</label>
+              <select id="tab-estado" name="estadoTabla" class="cb-input">
+                <option value="soltero">Soltero ($16,100 deducción)</option>
+                <option value="casado_conjunto" selected>Casado en Conjunto ($32,200)</option>
+                <option value="cabeza_familia">Cabeza de Familia ($24,150)</option>
+                <option value="casado_separado">Casado por Separado ($16,100)</option>
+              </select>
+            </div>
+            <div class="space-y-1.5">
+              <label for="tab-ingreso" class="block text-[13px] font-semibold text-[#0A0B0D]">Ingreso bruto anual (USD)</label>
+              <input id="tab-ingreso" name="ingresoTabla" type="number" min="0" max="1000000" step="1000" value="85000" class="cb-input cb-num" />
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-5 rounded-[20px] bg-[#0A0B0D] text-white p-6 space-y-2">
+          <div class="flex justify-between text-[13px] text-[#A8ACB3]">
+            <span>Ingreso gravable estimado</span>
+            <strong id="tab-gravable" class="cb-num text-white">$52,800</strong>
+          </div>
+          <div class="flex justify-between text-[13px] text-[#A8ACB3]">
+            <span>Impuesto federal base (antes de créditos)</span>
+            <strong id="tab-impuesto" class="cb-num text-white">$5,840</strong>
+          </div>
+          <div class="pt-2 border-t border-white/10 flex items-baseline justify-between">
+            <span class="text-[13px] text-[#A8ACB3]">Tramo marginal / Tasa efectiva</span>
+            <strong id="tab-tasas" class="cb-num text-[24px] text-[#05B169]">12% / 6.9%</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Brackets Table -->
+  <section class="bg-white py-12 sm:py-16">
+    <div class="mx-auto max-w-[1200px] px-4 sm:px-6 space-y-10">
+      <div class="space-y-2">
+        <h2 class="text-[28px] sm:text-[34px] text-[#0A0B0D]">Los 7 Tramos de Impuesto Federal IRS 2027 (Ingreso Gravable)</h2>
+        <p class="text-[15px] text-[#5B616E]">
+          Todos los rangos siguientes aplican sobre el <strong>ingreso gravable</strong> (después de restar tu deducción estándar y aportes pre-tax como 401(k) o HSA).
+        </p>
+      </div>
+
+      <div class="cb-card overflow-x-auto">
+        <table class="cb-table">
+          <thead>
+            <tr>
+              <th>Tasa Marginal</th>
+              <th>Soltero (Single)</th>
+              <th>Casado en Conjunto (MFJ)</th>
+              <th>Cabeza de Familia (HOH)</th>
+              <th>Casado Separado (MFS)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {tramosTabla.map((t) => (
+              <tr>
+                <td class="cb-num font-semibold text-[#0052FF]">{t.tasa}</td>
+                <td class="cb-num">{t.soltero}</td>
+                <td class="cb-num">{t.casado}</td>
+                <td class="cb-num">{t.hoh}</td>
+                <td class="cb-num">{t.mfs}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="cb-card-soft p-6 space-y-3">
+          <h2 class="text-[22px] text-[#0A0B0D]">Cómo leer los tramos progresivos sin confundirte</h2>
+          <ul class="list-disc pl-5 space-y-2 text-[14px] leading-relaxed text-[#5B616E]">
+            <li>Entrar a un tramo superior nunca reduce tu salario neto: la tasa más alta aplica únicamente sobre los dólares que exceden el límite del tramo anterior.</li>
+            <li>Una pareja casada con $133,000 de ingreso bruto y deducción estándar de $32,200 tiene $100,800 gravables y sigue pagando máximo 12%.</li>
+            <li>Los aportes a <strong class="text-[#0A0B0D]">401(k) tradicional, IRA tradicional y HSA</strong> reducen tu base gravable desde el tramo más alto hacia abajo.</li>
+            <li>Los <strong class="text-[#0A0B0D]">créditos tributarios</strong> (CTC $2,200, ODC $500, EITC) restan dinero directo del impuesto ya calculado, valiendo más que una deducción.</li>
+          </ul>
+        </div>
+        <div class="cb-card-soft p-6 space-y-3">
+          <h2 class="text-[22px] text-[#0A0B0D]">Deducción Estándar 2027 por Edad y Estado Civil</h2>
+          <ul class="list-disc pl-5 space-y-2 text-[14px] leading-relaxed text-[#5B616E]">
+            <li><strong class="text-[#0A0B0D]">Soltero / Casado Separado:</strong> $16,100 base (adicional si tienes 65 años o más o ceguera legal).</li>
+            <li><strong class="text-[#0A0B0D]">Cabeza de Familia:</strong> $24,150 base, ideal para padres o madres solteros que cubren más del 50% del hogar.</li>
+            <li><strong class="text-[#0A0B0D]">Casado Declarando en Conjunto:</strong> $32,200 base, exactamente el doble del umbral individual.</li>
+            <li><strong class="text-[#0A0B0D]">Bono Horas Extras / Propinas:</strong> se suma encima de la deducción estándar hasta $12,500 soltero o $25,000 casados.</li>
+          </ul>
+        </div>
+      </div>
+
+      <CopyAndDisclaimer
+        textoCopiar="Tramos IRS 2027 (Año Fiscal 2026): Deducción Estándar $16,100 Soltero / $24,150 Cabeza Familia / $32,200 Casados. 10% hasta $12,400 ($24,800 MFJ); 12% hasta $50,400 ($100,800 MFJ); 22% hasta $105,700 ($211,400 MFJ). Fuente: https://reembolso2027.com/tablas/"
+        etiquetaCopiar="Copiar tablas IRS 2027"
+        ctaHref="/#calculadora"
+        ctaLabel="Calcular mi reembolso completo →"
+      />
+
+      <AffiliateShowcase compact={true} sourceTag="tablas_comparativa" />
+
+      <div class="space-y-4">
+        <h2 class="text-[26px] text-[#0A0B0D]">Preguntas frecuentes sobre tablas del IRS 2027</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {faqs.map((f) => (
+            <div class="cb-card p-5 space-y-2">
+              <h3 class="text-[15px] font-semibold text-[#0A0B0D]">{f.q}</h3>
+              <p class="text-[14px] leading-relaxed text-[#5B616E]">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { calcularReembolsoIRS2027, formatearUSD, type EstadoCivil } from '../../lib/irs-es-2027';
+
+  const selEstado = document.getElementById('tab-estado') as HTMLSelectElement | null;
+  const inIngreso = document.getElementById('tab-ingreso') as HTMLInputElement | null;
+  const outGrav = document.getElementById('tab-gravable');
+  const outImp = document.getElementById('tab-impuesto');
+  const outTasas = document.getElementById('tab-tasas');
+
+  function update() {
+    if (!selEstado || !inIngreso) return;
+    const res = calcularReembolsoIRS2027({
+      estadoCivil: selEstado.value as EstadoCivil,
+      ingresoBruto: Number(inIngreso.value || 0),
+      impuestoRetenido: 0,
+      hijosMenores17: 0,
+      otrosDependientes: 0,
+      horasExtrasPropinas: 0,
+      aportesRetiroHsa: 0,
+      tipoId: 'ssn',
+    });
+    if (outGrav) outGrav.textContent = formatearUSD(res.ingresoGravable);
+    if (outImp) outImp.textContent = formatearUSD(res.impuestoAntesCreditos);
+    if (outTasas) outTasas.textContent = `${Math.round(res.tasaMarginal * 100)}% / ${res.tasaEfectiva}%`;
+  }
+
+  selEstado?.addEventListener('change', update);
+  inIngreso?.addEventListener('input', update);
+  update();
+</script>

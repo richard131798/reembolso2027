@@ -1,0 +1,236 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CopyAndDisclaimer from '../../components/CopyAndDisclaimer.astro';
+import AffiliateShowcase from '../../components/AffiliateShowcase.astro';
+import { SITE } from '../../config/site';
+
+const fechasTabla = [
+  { aceptacion: '25 ene – 31 ene 2027', directo: '5 feb – 12 feb 2027', cheque: '12 feb – 19 feb 2027', path: '26 feb – 3 mar 2027' },
+  { aceptacion: '1 feb – 7 feb 2027', directo: '12 feb – 19 feb 2027', cheque: '19 feb – 26 feb 2027', path: '26 feb – 3 mar 2027' },
+  { aceptacion: '8 feb – 14 feb 2027', directo: '19 feb – 26 feb 2027', cheque: '26 feb – 5 mar 2027', path: '1 mar – 8 mar 2027' },
+  { aceptacion: '15 feb – 21 feb 2027', directo: '26 feb – 5 mar 2027', cheque: '5 mar – 12 mar 2027', path: '5 mar – 12 mar 2027' },
+  { aceptacion: '22 feb – 28 feb 2027', directo: '5 mar – 12 mar 2027', cheque: '12 mar – 19 mar 2027', path: '12 mar – 19 mar 2027' },
+  { aceptacion: '1 mar – 7 mar 2027', directo: '12 mar – 19 mar 2027', cheque: '19 mar – 26 mar 2027', path: '19 mar – 26 mar 2027' },
+  { aceptacion: '8 mar – 21 mar 2027', directo: '19 mar – 2 abr 2027', cheque: '26 mar – 9 abr 2027', path: '26 mar – 9 abr 2027' },
+  { aceptacion: '22 mar – 4 abr 2027', directo: '2 abr – 16 abr 2027', cheque: '9 abr – 23 abr 2027', path: '9 abr – 23 abr 2027' },
+  { aceptacion: '5 abr – 15 abr 2027', directo: '16 abr – 30 abr 2027', cheque: '23 abr – 7 may 2027', path: '23 abr – 7 may 2027' },
+];
+
+const faqs = [
+  {
+    q: '¿Qué día abre la temporada de impuestos del IRS en 2027?',
+    a: 'Históricamente el IRS abre la recepción electrónica (e-file) el último lunes de enero, proyectado para el lunes 25 de enero de 2027. La fecha límite para presentar o pedir prórroga es el jueves 15 de abril de 2027.',
+  },
+  {
+    q: '¿Por qué mi reembolso con hijos se detiene hasta finales de febrero?',
+    a: 'La Ley PATH federal prohíbe al IRS liberar reembolsos que incluyan EITC o ACTC antes de mediados de febrero. Como el 15 de febrero de 2027 es feriado federal (Día de los Presidentes), los primeros depósitos llegan entre el 26 de febrero y el 3 de marzo de 2027.',
+  },
+  {
+    q: '¿Cuánto más rápido es el depósito directo frente al cheque en papel?',
+    a: 'El depósito directo combinado con e-file suele tardar de 10 a 21 días calendario, mientras que un cheque por correo tarda entre 3 y 4 semanas con e-file o hasta 8 semanas si enviaste el 1040 en papel.',
+  },
+];
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'Calendario de Depósito Directo IRS 2027 y Fechas Ley PATH',
+  inLanguage: 'es-US',
+  dateModified: '2026-12-18',
+  author: { '@type': 'Organization', name: SITE.name },
+  publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Calendario IRS 2027', item: `${SITE.url}/calendario/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title="Calendario de Reembolso IRS 2027 y Ley PATH"
+  description="Consulta las fechas estimadas de depósito directo del IRS 2027 según tu día de e-file, retención Ley PATH para EITC y ACTC, y consejos."
+  jsonLd={[articleLd, breadcrumbLd, faqLd]}
+>
+  <section class="bg-white border-b border-[#EEF0F3]">
+    <div class="mx-auto max-w-[1200px] px-4 sm:px-6 py-10 sm:py-14 space-y-5">
+      <nav aria-label="Migas de pan" class="text-[13px] text-[#5B616E] flex items-center gap-2">
+        <a href="/" class="hover:text-[#0052FF]">Inicio</a>
+        <span>/</span>
+        <span class="text-[#0A0B0D] font-medium">Calendario IRS 2027</span>
+      </nav>
+      <span class="cb-badge">Temporada Fiscal 2027 · Depósito Directo e-file</span>
+      <h1 class="cb-display text-[36px] sm:text-[52px] text-[#0A0B0D] max-w-4xl">
+        Calendario de Depósito Directo IRS 2027 y Retención Ley PATH
+      </h1>
+      <p class="text-[17px] leading-relaxed text-[#5B616E] max-w-3xl">
+        El IRS emite más del 90% de los reembolsos electrónicos en <strong>10 a 21 días calendario</strong> cuando eliges depósito directo y no reclamas créditos retenidos por la Ley PATH. Si tu declaración incluye EITC o Crédito Tributario Adicional por Hijos (ACTC), la ley federal pospone la liberación hasta mediados de febrero, con primeros depósitos proyectados del <strong>26 de febrero al 3 de marzo de 2027</strong>.
+      </p>
+    </div>
+  </section>
+
+  <!-- Interactive Date Estimator -->
+  <section class="bg-[#F5F7FA] py-10 border-b border-[#EEF0F3]">
+    <div class="mx-auto max-w-[1200px] px-4 sm:px-6">
+      <div class="cb-card p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <h2 class="text-[24px] sm:text-[28px] text-[#0A0B0D]">Estimador Rápido de Fecha de Depósito 2027</h2>
+          <p class="text-[14px] text-[#5B616E]">
+            Selecciona la fecha en que el IRS aceptó (o aceptará) tu declaración electrónica e indica si reclamas EITC o ACTC para ver tu ventana proyectada de depósito directo.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="cal-fecha" class="block text-[13px] font-semibold text-[#0A0B0D]">Fecha de aceptación e-file</label>
+              <input id="cal-fecha" name="fechaAceptacion" type="date" value="2027-02-01" min="2027-01-20" max="2027-10-15" class="cb-input cb-num" />
+            </div>
+            <div class="space-y-1.5">
+              <label for="cal-path" class="block text-[13px] font-semibold text-[#0A0B0D]">¿Incluye EITC o ACTC?</label>
+              <select id="cal-path" name="tienePath" class="cb-input">
+                <option value="no">No (solo W-2 / CTC no reembolsable)</option>
+                <option value="si" selected>Sí (aplica retención Ley PATH)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-5 rounded-[20px] bg-[#0A0B0D] text-white p-6 space-y-2.5">
+          <div class="text-[12px] font-semibold uppercase tracking-wider text-[#A8ACB3]">Ventana Estimada de Depósito</div>
+          <div id="cal-resultado" class="cb-num text-[26px] sm:text-[30px] font-medium text-[#05B169]">
+            26 feb – 3 mar 2027
+          </div>
+          <p id="cal-nota" class="text-[13px] text-[#A8ACB3] leading-relaxed">
+            Retención Ley PATH activa hasta el 16 de febrero de 2027. Consulta "¿Dónde está mi reembolso?" en irs.gov/es a partir del 20 de febrero.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Schedule Table + Insights -->
+  <section class="bg-white py-12 sm:py-16">
+    <div class="mx-auto max-w-[1200px] px-4 sm:px-6 space-y-10">
+      <div class="space-y-3">
+        <h2 class="text-[28px] sm:text-[34px] text-[#0A0B0D]">Tabla Semanal de Fechas Proyectadas IRS 2027</h2>
+        <p class="text-[15px] text-[#5B616E] max-w-3xl">
+          Estas fechas son proyecciones basadas en el calendario de ciclos semanales del IRS de los últimos 5 años y el feriado federal del 15 de febrero de 2027. Las fechas definitivas siempre se confirman en tu cuenta oficial de irs.gov/es con el código de transcripción 846.
+        </p>
+      </div>
+
+      <div class="cb-card overflow-x-auto">
+        <table class="cb-table">
+          <thead>
+            <tr>
+              <th>Semana de Aceptación e-file</th>
+              <th>Depósito Directo (Sin PATH)</th>
+              <th>Cheque por Correo</th>
+              <th>Con EITC / ACTC (Ley PATH)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {fechasTabla.map((row) => (
+              <tr>
+                <td class="font-semibold cb-num">{row.aceptacion}</td>
+                <td class="cb-num text-[#05B169] font-medium">{row.directo}</td>
+                <td class="cb-num text-[#5B616E]">{row.cheque}</td>
+                <td class="cb-num font-medium text-[#0A0B0D]">{row.path}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="cb-card-soft p-6 space-y-3">
+          <h2 class="text-[22px] text-[#0A0B0D]">Claves para cobrar tu reembolso más rápido</h2>
+          <ul class="list-disc pl-5 space-y-2 text-[14px] leading-relaxed text-[#5B616E]">
+            <li>Presenta por <strong class="text-[#0A0B0D]">e-file con depósito directo</strong>: reduce el tiempo de espera de 6 semanas a 10–14 días en declaraciones sin errores.</li>
+            <li>Espera a tener todos tus <strong class="text-[#0A0B0D]">W-2, 1099 y 1095-A</strong> antes de enviar; omitir un formulario genera retenciones manuales de 60 días.</li>
+            <li>Verifica número de ruta (9 dígitos) y número de cuenta antes de firmar electrónicamente tu Formulario 1040.</li>
+            <li>Si tienes <strong class="text-[#0A0B0D]">EITC o ACTC</strong>, presentar a inicios de febrero te coloca en el primer lote de pagos tras el 16 de febrero de 2027.</li>
+          </ul>
+        </div>
+
+        <div class="cb-card-soft p-6 space-y-3">
+          <h2 class="text-[22px] text-[#0A0B0D]">Cuándo NO debes esperar depósito en 21 días</h2>
+          <ul class="list-disc pl-5 space-y-2 text-[14px] leading-relaxed text-[#5B616E]">
+            <li>Declaraciones enviadas en papel por correo postal (tardan 4 a 8 semanas en capturarse manualmente).</li>
+            <li>Declaraciones acompañadas del <strong class="text-[#0A0B0D]">Formulario W-7</strong> para tramitar o renovar un ITIN (7 a 11 semanas).</li>
+            <li>Cartas de verificación de identidad <strong class="text-[#0A0B0D]">5071C o 4883C</strong> enviadas por el IRS a tu dirección postal.</li>
+            <li>Compensaciones del Programa de Compensación del Tesoro (TOP) por manutención infantil vencida o deudas federales previas.</li>
+          </ul>
+        </div>
+      </div>
+
+      <CopyAndDisclaimer
+        textoCopiar="Calendario IRS 2027: Apertura estimada 25 ene 2027 | Cierre 15 abr 2027 | Depósito directo estándar: 10–21 días | Depósitos Ley PATH (EITC/ACTC): 26 feb – 3 mar 2027. Detalles en https://reembolso2027.com/calendario/"
+        etiquetaCopiar="Copiar fechas clave 2027"
+        ctaHref="/#calculadora"
+        ctaLabel="Calcular el monto exacto de mi reembolso →"
+      />
+
+      <AffiliateShowcase compact={true} sourceTag="calendario_comparativa" />
+
+      <div class="space-y-4">
+        <h2 class="text-[26px] text-[#0A0B0D]">Preguntas frecuentes sobre fechas del IRS 2027</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {faqs.map((f) => (
+            <div class="cb-card p-5 space-y-2">
+              <h3 class="text-[15px] font-semibold text-[#0A0B0D]">{f.q}</h3>
+              <p class="text-[14px] leading-relaxed text-[#5B616E]">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const inputFecha = document.getElementById('cal-fecha') as HTMLInputElement | null;
+  const inputPath = document.getElementById('cal-path') as HTMLSelectElement | null;
+  const outRes = document.getElementById('cal-resultado');
+  const outNota = document.getElementById('cal-nota');
+
+  const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  function fmt(d: Date) {
+    return `${d.getUTCDate()} ${MESES[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  }
+
+  function actualizarFecha() {
+    if (!inputFecha || !inputPath || !outRes || !outNota) return;
+    const base = new Date(inputFecha.value + 'T12:00:00Z');
+    if (isNaN(base.getTime())) return;
+    const path = inputPath.value === 'si';
+    const d1 = new Date(base.getTime() + 11 * 86400000);
+    const d2 = new Date(base.getTime() + 21 * 86400000);
+    const pisoPath1 = new Date('2027-02-26T12:00:00Z');
+    const pisoPath2 = new Date('2027-03-03T12:00:00Z');
+
+    if (path && d1 < pisoPath1) {
+      outRes.textContent = `${fmt(pisoPath1)} – ${fmt(pisoPath2)}`;
+      outNota.textContent = 'Retención Ley PATH activa hasta el 16 de febrero de 2027. Consulta "¿Dónde está mi reembolso?" en irs.gov/es a partir del 20 de febrero.';
+    } else {
+      outRes.textContent = `${fmt(d1)} – ${fmt(d2)}`;
+      outNota.textContent = path
+        ? 'Fecha posterior al levantamiento de la Ley PATH: aplica el ciclo estándar de 11 a 21 días tras aceptación e-file.'
+        : 'Sin retención Ley PATH: depósito directo estándar estimado en 11 a 21 días calendario tras aceptación e-file.';
+    }
+  }
+
+  inputFecha?.addEventListener('change', actualizarFecha);
+  inputPath?.addEventListener('change', actualizarFecha);
+  actualizarFecha();
+</script>

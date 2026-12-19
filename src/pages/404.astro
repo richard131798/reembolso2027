@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout title={`Página No Encontrada | ${SITE.name}`} noindex={true} pageType="404">
+  <section class="mx-auto max-w-2xl px-4 py-20 text-center space-y-5">
+    <span class="cb-badge">Error 404</span>
+    <h1 class="cb-display text-[36px] sm:text-[44px] text-[#0A0B0D]">Página no encontrada</h1>
+    <p class="text-[15px] text-[#5B616E]">
+      La página que buscas cambió de dirección o no existe. Puedes regresar a la calculadora federal del IRS 2027 o consultar el calendario de depósitos.
+    </p>
+    <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+      <a href="/#calculadora" class="cb-pill-primary h-11 px-6 text-[14px]">Ir a la Calculadora 2027</a>
+      <a href="/calendario/" class="cb-pill-secondary h-11 px-6 text-[14px]">Calendario IRS 2027</a>
+    </div>
+  </section>
+  <script is:inline>
+    (function () {
+      try {
+        var n = Number(sessionStorage.getItem('_404_cnt') || '0');
+        if (n >= 5) return;
+        sessionStorage.setItem('_404_cnt', String(n + 1));
+      } catch (e) {}
+      fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ type: 'not_found', path: location.pathname }) }).catch(function () {});
+    })();
+  </script>
+</BaseLayout>

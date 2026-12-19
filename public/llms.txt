@@ -1,0 +1,24 @@
+# Reembolso2027
+
+> Calculadora gratuita de reembolso de impuestos federales del IRS 2027 (Año Fiscal 2026) en español para contribuyentes en Estados Unidos.
+
+## Páginas Principales
+- [Inicio y Calculadora IRS 2027](https://reembolso2027.com/): Estimador interactivo de reembolso con deducción estándar, Crédito por Hijos ($2,200 / ACTC $1,700), horas extras, EITC y alerta Ley PATH.
+- [Calendario de Depósito Directo IRS 2027](https://reembolso2027.com/calendario/): Fechas proyectadas de depósito directo e-file y liberación de la Ley PATH a mediados de febrero de 2027.
+- [Tablas de Impuestos IRS 2027](https://reembolso2027.com/tablas/): Los 7 tramos federales (10% a 37%) y deducción estándar 2027 ($16,100 soltero / $32,200 casados / $24,150 cabeza de familia).
+- [Escenarios de Reembolso 2027](https://reembolso2027.com/escenarios/): 8 ejemplos calculados paso a paso (con hijos, horas extras, ITIN, $50k, $75k, $100k casados, cabeza de familia y EITC).
+- [Guías Prácticas IRS 2027](https://reembolso2027.com/guides/): Respuestas claras sobre cuándo llega el reembolso, Ley PATH, Crédito Tributario por Hijos, ITIN y Formulario W-4.
+
+## Legal y Metodología
+- [Acerca de](https://reembolso2027.com/about/): Metodología basada en irs.gov/es y aviso de independencia.
+- [Privacidad](https://reembolso2027.com/privacy/): Cálculo 100% local en el navegador sin recopilar SSN ni W-2.
+- [Términos](https://reembolso2027.com/terms/): Condiciones de uso educativo.
+- [Divulgación de Afiliados](https://reembolso2027.com/refund/): Política de transparencia FTC.
+
+## Descubrimiento Agéntico y MCP (Solo Lectura)
+- [AI Catalog (ARD 1.0)](https://reembolso2027.com/.well-known/ai-catalog.json): Catálogo legible por máquinas de recursos MCP.
+- [MCP Server Card](https://reembolso2027.com/mcp/server-card): Esquema de la herramienta `calcular_reembolso_irs_2027`.
+- [Endpoint MCP](https://reembolso2027.com/mcp): JSON-RPC 2.0 Streamable HTTP (`tools/list`, `tools/call`).
+
+## Contacto
+- Correo: hello@reembolso2027.com

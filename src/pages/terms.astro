@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout
+  title="Términos de Uso | Reembolso2027"
+  description="Términos de uso de Reembolso2027: alcance educativo de las estimaciones fiscales IRS 2027, limitación de responsabilidad y uso permitido."
+>
+  <section class="mx-auto max-w-[820px] px-4 sm:px-6 py-14 space-y-6 text-[15px] leading-relaxed text-[#5B616E]">
+    <span class="cb-badge">Última actualización: Diciembre 2026</span>
+    <h1 class="cb-display text-[36px] sm:text-[44px] text-[#0A0B0D]">Términos de Uso</h1>
+
+    <p>
+      Al acceder y utilizar <strong class="text-[#0A0B0D]">{SITE.domain}</strong> aceptas los presentes términos de uso. Si no estás de acuerdo con alguna disposición, te pedimos no utilizar el sitio.
+    </p>
+
+    <h2 class="text-[22px] text-[#0A0B0D] pt-2">1. Naturaleza educativa (No constituye asesoría fiscal)</h2>
+    <p>
+      Todas las calculadoras, tablas de impuestos, fechas del calendario Ley PATH y guías publicadas en {SITE.name} tienen fines estrictamente informativos y educativos. No somos una firma de contadores públicos (CPA), abogados fiscales ni representantes del IRS. Verifica siempre tus cifras oficiales en <a href="https://www.irs.gov/es" target="_blank" rel="noopener noreferrer" class="text-[#0052FF] underline">irs.gov/es</a> antes de presentar tu Formulario 1040.
+    </p>
+
+    <h2 class="text-[22px] text-[#0A0B0D] pt-2">2. Exactitud y cambios legislativos</h2>
+    <p>
+      Las leyes tributarias federales y estatales pueden cambiar por actos del Congreso o publicaciones administrativas del IRS. Aunque actualizamos periódicamente nuestros parámetros de 2027, {SITE.name} no garantiza que una estimación coincida al centavo con tu liquidación definitiva del IRS.
+    </p>
+
+    <h2 class="text-[22px] text-[#0A0B0D] pt-2">3. Limitación de responsabilidad</h2>
+    <p>
+      {SITE.name} se ofrece "tal cual" sin garantías expresas ni implícitas. En ningún caso seremos responsables por multas fiscales, intereses, retrasos en depósitos del IRS o decisiones financieras tomadas con base exclusiva en las estimaciones del sitio.
+    </p>
+
+    <h2 class="text-[22px] text-[#0A0B0D] pt-2">4. Contacto</h2>
+    <p>
+      Para consultas sobre estos términos escribe a{' '}
+      <a href={`mailto:${SITE.email}`} class="font-semibold text-[#0052FF] underline">{SITE.email}</a>.
+    </p>
+  </section>
+</BaseLayout>

@@ -1,0 +1,178 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CopyAndDisclaimer from '../../components/CopyAndDisclaimer.astro';
+import { SITE } from '../../config/site';
+import { ESCENARIOS } from '../../data/escenarios';
+import { calcularReembolsoIRS2027, formatearUSD } from '../../lib/irs-es-2027';
+
+const filas = ESCENARIOS.map((e) => ({
+  spec: e,
+  calc: calcularReembolsoIRS2027(e.entrada),
+}));
+
+const faqs = [
+  {
+    q: '¿Por qué cambian tanto dos reembolsos con el mismo salario W-2?',
+    a: 'El reembolso depende de cuatro variables: cuánto retuvo tu empleador en la Casilla 2 del W-2, tu estado civil (deducción estándar de $16,100 a $32,200), tus créditos por hijos/EITC y aportes pre-tax como 401(k) o horas extras.',
+  },
+  {
+    q: '¿Puedo abrir cualquiera de estos escenarios con mis propios números?',
+    a: 'Sí. Cada escenario incluye un botón que abre la calculadora principal precargada con ese estado civil, salario e hijos para que ajustes tu Casilla 2 en segundos.',
+  },
+  {
+    q: '¿Qué escenario recibe el reembolso más rápido del IRS en 2027?',
+    a: 'Los escenarios sin ACTC reembolsable ni EITC (como $50k soltero, $75k soltero, horas extras o $100k casados con CTC absorbido por impuesto) evitan la retención Ley PATH y cobran en 10 a 21 días.',
+  },
+];
+
+const itemListLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Escenarios de Reembolso IRS 2027 en Español',
+  numberOfItems: ESCENARIOS.length,
+  itemListElement: ESCENARIOS.map((e, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: e.h1,
+    url: `${SITE.url}/escenarios/${e.slug}/`,
+  })),
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Escenarios 2027', item: `${SITE.url}/escenarios/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title="8 Escenarios de Reembolso IRS 2027 Calculados"
+  description="Compara 8 escenarios reales de reembolso IRS 2027 en español: familias con hijos, horas extras, ITIN, $50k, $75k, $100k casados, HOH y EITC."
+  jsonLd={[itemListLd, breadcrumbLd, faqLd]}
+>
+  <section class="bg-white border-b border-[#EEF0F3]">
+    <div class="mx-auto max-w-[1200px] px-4 sm:px-6 py-10 sm:py-14 space-y-5">
+      <nav aria-label="Migas de pan" class="text-[13px] text-[#5B616E] flex items-center gap-2">
+        <a href="/" class="hover:text-[#0052FF]">Inicio</a>
+        <span>/</span>
+        <span class="text-[#0A0B0D] font-medium">Escenarios 2027</span>
+      </nav>
+      <span class="cb-badge">Casos Reales Verificados · Temporada IRS 2027</span>
+      <h1 class="cb-display text-[36px] sm:text-[52px] text-[#0A0B0D] max-w-4xl">
+        Escenarios Reales de Reembolso de Impuestos IRS 2027
+      </h1>
+      <p class="text-[17px] leading-relaxed text-[#5B616E] max-w-3xl">
+        Explora nuestros <strong>8 escenarios calculados paso a paso</strong> usando los tramos federales del Año Fiscal 2026 (declaración 2027), la deducción estándar oficial ($16,100 a $32,200), el Crédito Tributario por Hijos ($2,200 / ACTC $1,700), horas extras calificadas, ITIN y crédito EITC.
+      </p>
+    </div>
+  </section>
+
+  <section class="bg-[#F5F7FA] py-12">
+    <div class="mx-auto max-w-[1200px] px-4 sm:px-6 space-y-10">
+      <!-- Master Comparison Table -->
+      <div class="space-y-3">
+        <h2 class="text-[26px] sm:text-[32px] text-[#0A0B0D]">Tabla Comparativa de los 8 Escenarios IRS 2027</h2>
+        <div class="cb-card overflow-x-auto">
+          <table class="cb-table">
+            <thead>
+              <tr>
+                <th>Escenario</th>
+                <th>Estado Civil</th>
+                <th>Ingreso W-2</th>
+                <th>Impuesto Neto</th>
+                <th>Reembolso 2027</th>
+                <th>Ley PATH</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filas.map(({ spec, calc }) => (
+                <tr>
+                  <td class="font-semibold">
+                    <a href={`/escenarios/${spec.slug}/`} class="text-[#0052FF] hover:underline">
+                      {spec.badge}
+                    </a>
+                  </td>
+                  <td>{calc.etiquetaEstado}</td>
+                  <td class="cb-num">{formatearUSD(calc.ingresoBruto)}</td>
+                  <td class="cb-num">{formatearUSD(calc.impuestoNetoDespuesCreditos)}</td>
+                  <td class="cb-num font-semibold text-[#05B169]">{formatearUSD(calc.reembolsoEstimado, true)}</td>
+                  <td class="text-[13px]">{calc.aplicaLeyPath ? 'Sí (feb/mar)' : 'No (10–21 días)'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div class="space-y-4">
+        <h2 class="text-[26px] sm:text-[32px] text-[#0A0B0D]">Elige tu perfil para ver la cascada completa</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {filas.map(({ spec, calc }) => (
+            <a
+              href={`/escenarios/${spec.slug}/`}
+              class="group flex flex-col justify-between rounded-[24px] border border-[#DEE1E6] bg-white p-6 transition hover:border-[#0052FF]"
+            >
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="cb-badge">{spec.badge}</span>
+                  <span class="cb-num text-[14px] font-semibold text-[#05B169]">{formatearUSD(calc.reembolsoEstimado, true)}</span>
+                </div>
+                <h3 class="text-[17px] font-semibold text-[#0A0B0D] group-hover:text-[#0052FF]">
+                  {spec.titulo}
+                </h3>
+                <p class="text-[13px] leading-relaxed text-[#5B616E]">{spec.resumenCorto}</p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-[#EEF0F3] text-[13px] font-semibold text-[#0052FF]">
+                Abrir análisis y cálculo →
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <!-- Takeaways -->
+      <div class="cb-card p-6 sm:p-8 space-y-4">
+        <h2 class="text-[24px] text-[#0A0B0D]">Patrones clave que muestran estos 8 cálculos</h2>
+        <ul class="list-disc pl-5 space-y-2 text-[15px] leading-relaxed text-[#5B616E]">
+          <li><strong class="text-[#0A0B0D]">Casado en Conjunto ($32,200) y Cabeza de Familia ($24,150)</strong> reducen drásticamente el ingreso gravable frente a Soltero ($16,100).</li>
+          <li><strong class="text-[#0A0B0D]">Horas extras calificadas y aportes 401(k)/HSA</strong> recortan tu impuesto desde tu tasa marginal más alta (12% o 22%), elevando el reembolso sin activar la Ley PATH.</li>
+          <li><strong class="text-[#0A0B0D]">El salto de SSN a ITIN</strong> mantiene la deducción estándar y el ODC de $500, pero excluye el CTC de $2,200 y el EITC.</li>
+          <li><strong class="text-[#0A0B0D]">La Casilla 2 de tu W-2</strong> determina el resultado final: consulta también nuestras <a href="/tablas/" class="text-[#0052FF] underline">tablas IRS 2027</a> y el <a href="/calendario/" class="text-[#0052FF] underline">calendario de depósitos</a>.</li>
+        </ul>
+      </div>
+
+      <CopyAndDisclaimer
+        textoCopiar="8 Escenarios Reembolso IRS 2027: Con 2 hijos ($4,561) | Horas Extras ($2,020) | ITIN ($2,020) | $50k Soltero ($1,020) | $75k Soltero ($1,410) | $100k Casados ($3,280) | Cabeza Familia ($3,275) | EITC ($9,687). Ver en https://reembolso2027.com/escenarios/"
+        etiquetaCopiar="Copiar resumen de escenarios"
+        ctaHref="/#calculadora"
+        ctaLabel="Personalizar con mis datos en la calculadora →"
+      />
+
+      <div class="space-y-4">
+        <h2 class="text-[24px] text-[#0A0B0D]">Preguntas frecuentes sobre escenarios IRS 2027</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {faqs.map((f) => (
+            <div class="cb-card p-5 space-y-2">
+              <h3 class="text-[15px] font-semibold text-[#0A0B0D]">{f.q}</h3>
+              <p class="text-[14px] leading-relaxed text-[#5B616E]">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

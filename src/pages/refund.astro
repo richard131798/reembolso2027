@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout
+  title="Divulgación de Afiliados y Reembolsos | Reembolso2027"
+  description="Divulgación de afiliados FTC y política de transparencia de Reembolso2027: herramienta 100% gratuita financiada por enlaces de socios."
+>
+  <section class="mx-auto max-w-[820px] px-4 sm:px-6 py-14 space-y-6 text-[15px] leading-relaxed text-[#5B616E]">
+    <span class="cb-badge">Transparencia FTC · Uso 100% Gratuito</span>
+    <h1 class="cb-display text-[36px] sm:text-[44px] text-[#0A0B0D]">Divulgación de Afiliados y Política de Reembolsos</h1>
+
+    <h2 class="text-[22px] text-[#0A0B0D] pt-2">1. Divulgación de Afiliados (FTC)</h2>
+    <p>
+      <strong class="text-[#0A0B0D]">{SITE.name}</strong> es 100% gratuito para todos los contribuyentes. Para mantener la calculadora, los servidores y las guías actualizadas sin cobrar suscripciones, algunos enlaces hacia proveedores de declaración de impuestos (como FreeTaxUSA, TurboTax, H&amp;R Block o TaxSlayer) se enrutan mediante <code>/api/go</code> y pueden generarnos una comisión de afiliado si decides contratar un plan de pago, sin ningún costo extra para ti.
+    </p>
+    <p>
+      También incluimos enlaces directos al programa oficial gratuito <strong class="text-[#0A0B0D]">IRS Free File</strong> en <code>irs.gov/es</code>, del cual no recibimos compensación alguna. Nuestras tablas comparativas y recomendaciones se basan en transparencia de precios y soporte en español.
+    </p>
+
+    <h2 class="text-[22px] text-[#0A0B0D] pt-2">2. Política de Reembolsos</h2>
+    <p>
+      {SITE.name} no cobra tarifas por usar la calculadora ni vende declaraciones de impuestos directamente. Si adquieres un software o servicio con un proveedor externo enlazado desde nuestras comparativas, cualquier solicitud de cancelación o reembolso se rige por las condiciones comerciales de dicho proveedor.
+    </p>
+
+    <p>
+      Si tienes dudas sobre nuestra divulgación editorial, escríbenos a{' '}
+      <a href={`mailto:${SITE.email}`} class="font-semibold text-[#0052FF] underline">{SITE.email}</a>.
+    </p>
+  </section>
+</BaseLayout>

@@ -1,0 +1,167 @@
+---
+import { SITE } from '../config/site';
+
+export interface AffiliateItem {
+  slug: string;
+  name: string;
+  desc: string;
+  badge?: string;
+  bestFor?: string;
+  priceHint?: string;
+  ctaLabel?: string;
+}
+
+interface Props {
+  heading?: string;
+  subheading?: string;
+  sourceTag?: string;
+  compact?: boolean;
+  items?: AffiliateItem[];
+  disclosureText?: string;
+}
+
+const defaultItems: AffiliateItem[] = SITE.defaultAffiliates.slice(0, 5).map((a: any) => ({
+  slug: a.slug,
+  name: a.name,
+  desc: a.desc,
+  badge: a.badge,
+  bestFor: a.bestFor,
+  priceHint: a.priceHint,
+  ctaLabel: a.ctaLabel,
+}));
+
+const {
+  heading = 'Dónde declarar tus impuestos federales 2027 en español',
+  subheading = 'Comparamos opciones autorizadas por el IRS por costo federal real, soporte en español y compatibilidad con W-2, Crédito por Hijos, EITC e ITIN.',
+  sourceTag = 'affiliate_showcase',
+  compact = false,
+  items = defaultItems,
+  disclosureText = 'Divulgación de afiliados (FTC): Reembolso2027 es 100% gratis para los contribuyentes. Algunos enlaces pasan por /api/go y pueden generarnos una comisión sin costo adicional para ti. Las decisiones editoriales son independientes.',
+} = Astro.props;
+const visibleItems = compact ? items.slice(0, 3) : items;
+---
+
+<section class="no-print space-y-5" data-partner-showcase={sourceTag} data-track-sec="afiliados_declarar">
+  <div class="cb-card p-6 sm:p-8 space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#EEF0F3] pb-5">
+      <div class="space-y-1.5">
+        <span class="cb-badge">Comparativa Independiente · Temporada IRS 2027</span>
+        <h2 class="text-[26px] sm:text-[32px] font-normal tracking-tight text-[#0A0B0D]">{heading}</h2>
+        <p class="text-[15px] text-[#5B616E] max-w-2xl">{subheading}</p>
+      </div>
+      <div class="text-[13px] font-medium text-[#5B616E] shrink-0">
+        100% Gratis · Sin Registro
+      </div>
+    </div>
+
+    <div class={`grid grid-cols-1 ${compact ? 'md:grid-cols-3' : 'md:grid-cols-2 lg:grid-cols-3'} gap-4`} data-partner-grid>
+      {visibleItems.map((item, idx) => (
+        <article
+          class={`flex flex-col justify-between rounded-[20px] p-5 border transition ${idx === 0 ? 'bg-[#F5F7FA] border-[#0052FF]' : 'bg-white border-[#DEE1E6]'}`}
+          data-partner-card={item.slug}
+        >
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span
+                data-aff-badge
+                class={`px-2.5 py-1 rounded-full text-[11px] font-semibold ${idx === 0 ? 'bg-[#0052FF] text-white' : 'bg-[#EEF0F3] text-[#0A0B0D]'}`}
+              >
+                {item.badge || 'Recomendado'}
+              </span>
+              <span data-aff-bestfor class="text-[12px] font-medium text-[#5B616E]">
+                {item.bestFor || 'Declaración 2027'}
+              </span>
+            </div>
+
+            <h3 data-aff-name class="text-[18px] font-semibold text-[#0A0B0D]">
+              {item.name}
+            </h3>
+            <p data-aff-desc class="text-[14px] leading-relaxed text-[#5B616E]">
+              {item.desc}
+            </p>
+            {item.priceHint && (
+              <div class="pt-1 text-[13px] font-medium text-[#0A0B0D]">
+                Costo: <span data-aff-price class="cb-num text-[#0052FF]">{item.priceHint}</span>
+              </div>
+            )}
+          </div>
+
+          <div class="pt-4 mt-4 border-t border-[#EEF0F3]">
+            <a
+              href={`/api/go?p=${encodeURIComponent(item.slug)}&pos=${idx + 1}`}
+              target="_blank"
+              rel="sponsored nofollow noopener"
+              data-ui-aff-link={item.slug}
+              data-ui-aff-source={sourceTag}
+              class={`${idx === 0 ? 'cb-pill-primary' : 'cb-pill-secondary'} w-full h-11 px-4 text-[14px]`}
+            >
+              <span data-aff-cta>{item.ctaLabel || `Ver ${item.name} →`}</span>
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <p class="text-[12px] leading-relaxed text-[#7C828A] pt-1">
+      {disclosureText}
+    </p>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    if (window.__partnerShowcaseInit) return;
+    window.__partnerShowcaseInit = true;
+
+    function getSid() {
+      try {
+        var s = sessionStorage.getItem('_sid');
+        if (!s || s.length < 6) {
+          s = 's' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+          sessionStorage.setItem('_sid', s);
+        }
+        return s;
+      } catch (e) {
+        return 's' + Math.random().toString(36).slice(2, 10);
+      }
+    }
+
+    function wireAffiliateLinks() {
+      var sid = getSid();
+      document.querySelectorAll('a[data-ui-aff-link]').forEach(function (a, i) {
+        var slug = a.getAttribute('data-ui-aff-link') || '';
+        var src = a.getAttribute('data-ui-aff-source') || 'showcase';
+        if (!slug) return;
+        a.setAttribute('href', '/api/go?p=' + encodeURIComponent(slug) + '&sid=' + encodeURIComponent(sid) + '&pos=' + (i + 1) + '&src=' + encodeURIComponent(src));
+      });
+    }
+
+    wireAffiliateLinks();
+
+    fetch('/api/config')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (cfg) {
+        if (!cfg || !Array.isArray(cfg.affiliates) || !cfg.affiliates.length) return;
+        var bySlug = new Map(cfg.affiliates.map(function (item) { return [item.slug, item]; }));
+        document.querySelectorAll('[data-partner-card]').forEach(function (card) {
+          var slug = card.getAttribute('data-partner-card') || '';
+          var live = bySlug.get(slug);
+          if (!live) return;
+          var nameEl = card.querySelector('[data-aff-name]');
+          var descEl = card.querySelector('[data-aff-desc]');
+          var badgeEl = card.querySelector('[data-aff-badge]');
+          var bestEl = card.querySelector('[data-aff-bestfor]');
+          var priceEl = card.querySelector('[data-aff-price]');
+          var ctaEl = card.querySelector('[data-aff-cta]');
+          if (nameEl && live.name) nameEl.textContent = live.name;
+          if (descEl && live.desc) descEl.textContent = live.desc;
+          if (badgeEl && live.badge) badgeEl.textContent = live.badge;
+          if (bestEl && live.bestFor) bestEl.textContent = live.bestFor;
+          if (priceEl && live.priceHint) priceEl.textContent = live.priceHint;
+          if (ctaEl && (live.ctaLabel || live.name)) ctaEl.textContent = live.ctaLabel || ('Ver ' + live.name + ' →');
+        });
+        wireAffiliateLinks();
+      })
+      .catch(function () {});
+  })();
+</script>

@@ -1,0 +1,100 @@
+---
+import { SITE } from '../config/site';
+
+export interface NextStepItem {
+  href: string;
+  label: string;
+  title: string;
+  desc: string;
+}
+
+interface Props {
+  items?: NextStepItem[];
+  currentPath?: string;
+  hide?: boolean;
+}
+
+const { items, currentPath = Astro.url.pathname, hide = false } = Astro.props;
+const norm = (p: string) => {
+  const clean = String(p || '/').split(/[?#]/)[0].replace(/\/index\.html$/i, '/').replace(/\.html$/i, '').replace(/\/+$/, '');
+  return clean || '/';
+};
+const cur = norm(currentPath);
+const skipRe = /^\/(admin|404|about|privacy|terms|refund)(\/|$)/i;
+const hidden = hide || skipRe.test(cur);
+
+const defaultItems: NextStepItem[] = [
+  {
+    href: '/#calculadora',
+    label: 'Calculadora',
+    title: 'Estimar mi Reembolso IRS 2027',
+    desc: 'Calcula deducción estándar, hijos ($2,200), horas extras y EITC en segundos.',
+  },
+  {
+    href: '/calendario/',
+    label: 'Fechas IRS',
+    title: 'Calendario de Depósito Directo 2027',
+    desc: 'Consulta cuándo llega tu dinero según tu fecha de e-file y la retención Ley PATH.',
+  },
+  {
+    href: '/tablas/',
+    label: 'Tramos 2027',
+    title: 'Tablas de Impuestos IRS 2027',
+    desc: 'Revisa los 7 tramos federales (10% a 37%) y la deducción estándar por estado civil.',
+  },
+  {
+    href: '/guides/',
+    label: 'Guías IRS',
+    title: 'Guías Prácticas de Impuestos 2027',
+    desc: 'Respuestas directas sobre Ley PATH, ITIN, Crédito por Hijos y Formulario W-4.',
+  },
+];
+
+const source = Array.isArray(items) && items.length ? items : defaultItems;
+const seen = new Set<string>();
+const visible = source
+  .filter((it) => {
+    const h = norm(it.href);
+    if (!it.href || h === cur || seen.has(h) || skipRe.test(h)) return false;
+    seen.add(h);
+    return true;
+  })
+  .slice(0, 3);
+---
+
+{!hidden && visible.length > 0 && (
+  <aside
+    aria-label="Siguientes pasos recomendados"
+    class="next-steps-strip embed-hide no-print print:hidden border-t border-[#EEF0F3] bg-[#F5F7FA] py-10"
+  >
+    <div class="mx-auto max-w-[1200px] px-4 sm:px-6">
+      <div class="mb-5 flex items-center justify-between gap-2">
+        <span class="cb-badge">Siguientes pasos recomendados</span>
+        <span class="text-[13px] text-[#5B616E]">Continúa en {SITE.name}</span>
+      </div>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {visible.map((item) => (
+          <a
+            href={item.href}
+            class="group flex flex-col justify-between rounded-[24px] border border-[#DEE1E6] bg-white p-6 transition hover:border-[#0052FF]"
+          >
+            <div>
+              <div class="text-[12px] font-semibold uppercase tracking-wide text-[#0052FF]">
+                {item.label}
+              </div>
+              <div class="mt-1.5 text-[17px] font-semibold leading-snug text-[#0A0B0D]">
+                {item.title}
+              </div>
+              <p class="mt-2 text-[14px] leading-relaxed text-[#5B616E]">
+                {item.desc}
+              </p>
+            </div>
+            <div class="mt-4 text-[14px] font-semibold text-[#0052FF] transition group-hover:translate-x-0.5">
+              Explorar →
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </aside>
+)}

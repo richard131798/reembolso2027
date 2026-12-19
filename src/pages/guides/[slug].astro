@@ -1,0 +1,204 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CopyAndDisclaimer from '../../components/CopyAndDisclaimer.astro';
+import AffiliateShowcase from '../../components/AffiliateShowcase.astro';
+import { SITE } from '../../config/site';
+import { GUIAS_IRS, type GuiaIRS } from '../../data/guides';
+
+export function getStaticPaths() {
+  return GUIAS_IRS.map((guia) => ({
+    params: { slug: guia.slug },
+    props: { guia },
+  }));
+}
+
+interface Props {
+  guia: GuiaIRS;
+}
+
+const { guia } = Astro.props;
+const relacionadas = guia.relacionadas
+  .map((s) => GUIAS_IRS.find((g) => g.slug === s))
+  .filter(Boolean) as GuiaIRS[];
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: guia.h1,
+  description: guia.metaDesc,
+  inLanguage: 'es-US',
+  datePublished: guia.fechaActualizacion,
+  dateModified: guia.fechaActualizacion,
+  author: { '@type': 'Organization', name: SITE.name },
+  publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Guías IRS 2027', item: `${SITE.url}/guides/` },
+    { '@type': 'ListItem', position: 3, name: guia.categoria, item: `${SITE.url}/guides/${guia.slug}/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: guia.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const textoCopiar = `${guia.h1}\n${guia.respuestaRapida}\nFuente y calculadora gratis: ${SITE.url}/guides/${guia.slug}/`;
+---
+
+<BaseLayout
+  title={guia.titulo}
+  description={guia.metaDesc}
+  jsonLd={[articleLd, breadcrumbLd, faqLd]}
+>
+  <section class="bg-white border-b border-[#EEF0F3]">
+    <div class="mx-auto max-w-[1000px] px-4 sm:px-6 py-10 sm:py-14 space-y-5">
+      <nav aria-label="Migas de pan" class="text-[13px] text-[#5B616E] flex flex-wrap items-center gap-2">
+        <a href="/" class="hover:text-[#0052FF]">Inicio</a>
+        <span>/</span>
+        <a href="/guides/" class="hover:text-[#0052FF]">Guías IRS 2027</a>
+        <span>/</span>
+        <span class="text-[#0A0B0D] font-medium">{guia.categoria}</span>
+      </nav>
+
+      <div class="flex flex-wrap items-center gap-3 text-[13px] text-[#5B616E]">
+        <span class="cb-badge">{guia.categoria}</span>
+        <span>Actualizado: {guia.fechaActualizacion}</span>
+        <span>Lectura: {guia.tiempoLectura}</span>
+      </div>
+
+      <h1 class="cb-display text-[34px] sm:text-[48px] text-[#0A0B0D]">
+        {guia.h1}
+      </h1>
+
+      <!-- Answer-First Direct Box -->
+      <div class="rounded-[24px] bg-[#F5F7FA] border border-[#0052FF]/25 p-6 space-y-3">
+        <div class="text-[12px] font-semibold uppercase tracking-wide text-[#0052FF]">
+          Respuesta directa (IRS 2027)
+        </div>
+        <p class="text-[16px] leading-relaxed text-[#0A0B0D]">
+          {guia.respuestaRapida}
+        </p>
+        <div class="pt-1 flex flex-wrap gap-3">
+          <a href={guia.ctaUrl} class="cb-pill-primary h-10 px-5 text-[14px]">
+            {guia.ctaTexto} →
+          </a>
+          <a href="/#calculadora" class="cb-pill-secondary h-10 px-5 text-[14px]">
+            Abrir calculadora 2027
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-[#F5F7FA] py-12">
+    <div class="mx-auto max-w-[1000px] px-4 sm:px-6 space-y-10">
+      <!-- Key Takeaways -->
+      <div class="cb-card p-6 sm:p-8 space-y-4">
+        <h2 class="text-[24px] text-[#0A0B0D]">Puntos clave para recordar en 2027</h2>
+        <ul class="list-disc pl-5 space-y-2.5 text-[15px] leading-relaxed text-[#5B616E]">
+          {guia.puntosClave.map((p) => (
+            <li>{p}</li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Data Table -->
+      <div class="space-y-3">
+        <h2 class="text-[24px] sm:text-[28px] text-[#0A0B0D]">{guia.tablaTitulo}</h2>
+        <div class="cb-card overflow-x-auto">
+          <table class="cb-table">
+            <thead>
+              <tr>
+                {guia.tablaHeaders.map((h) => (
+                  <th>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {guia.tablaFilas.map((fila) => (
+                <tr>
+                  {fila.map((celda, idx) => (
+                    <td class={idx === 0 ? 'font-semibold text-[#0A0B0D]' : 'text-[#5B616E]'}>
+                      {celda}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Article Sections -->
+      <div class="cb-card p-6 sm:p-8 space-y-8">
+        {guia.secciones.map((sec) => (
+          <div class="space-y-3">
+            <h2 class="text-[22px] sm:text-[26px] text-[#0A0B0D]">{sec.h2}</h2>
+            {sec.parrafos.map((par) => (
+              <p class="text-[15px] leading-relaxed text-[#5B616E]">{par}</p>
+            ))}
+          </div>
+        ))}
+
+        <div class="rounded-2xl bg-[#0A0B0D] text-white p-5 space-y-1.5">
+          <div class="text-[12px] font-semibold uppercase tracking-wide text-[#F4B000]">
+            Cuándo detenerte o verificar antes de enviar
+          </div>
+          <p class="text-[14px] leading-relaxed text-[#E5E7EB]">
+            {guia.cuandoEsperarOCambiar}
+          </p>
+        </div>
+      </div>
+
+      <CopyAndDisclaimer
+        textoCopiar={textoCopiar}
+        etiquetaCopiar="Copiar resumen de esta guía"
+        ctaHref="/#calculadora"
+        ctaLabel="Calcular mi reembolso IRS 2027 →"
+      />
+
+      <!-- Related Guides -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[24px] text-[#0A0B0D]">Guías relacionadas</h2>
+          <a href="/escenarios/" class="text-[14px] font-semibold text-[#0052FF] hover:underline">Ver 8 escenarios calculados →</a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {relacionadas.map((rel) => (
+            <a href={`/guides/${rel.slug}/`} class="cb-card p-5 hover:border-[#0052FF] transition space-y-2">
+              <span class="cb-badge">{rel.categoria}</span>
+              <h3 class="text-[15px] font-semibold text-[#0A0B0D] leading-snug">{rel.titulo}</h3>
+              <span class="block text-[13px] font-semibold text-[#0052FF]">Leer guía →</span>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <AffiliateShowcase compact={true} sourceTag={`guia_${guia.slug}`} />
+
+      <!-- FAQ -->
+      <div class="space-y-4">
+        <h2 class="text-[24px] text-[#0A0B0D]">Preguntas frecuentes</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {guia.faqs.map((f) => (
+            <div class="cb-card p-5 space-y-2">
+              <h3 class="text-[15px] font-semibold text-[#0A0B0D]">{f.q}</h3>
+              <p class="text-[14px] leading-relaxed text-[#5B616E]">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

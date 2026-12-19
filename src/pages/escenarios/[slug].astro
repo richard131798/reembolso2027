@@ -1,0 +1,252 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CopyAndDisclaimer from '../../components/CopyAndDisclaimer.astro';
+import AffiliateShowcase from '../../components/AffiliateShowcase.astro';
+import { SITE } from '../../config/site';
+import { ESCENARIOS, type EscenarioSpec } from '../../data/escenarios';
+import { calcularReembolsoIRS2027, formatearUSD } from '../../lib/irs-es-2027';
+
+export function getStaticPaths() {
+  return ESCENARIOS.map((spec) => ({
+    params: { slug: spec.slug },
+    props: { spec },
+  }));
+}
+
+interface Props {
+  spec: EscenarioSpec;
+}
+
+const { spec } = Astro.props;
+const calc = calcularReembolsoIRS2027(spec.entrada);
+
+const calcParams = new URLSearchParams({
+  estado: spec.entrada.estadoCivil,
+  ingreso: String(spec.entrada.ingresoBruto),
+  retenido: String(spec.entrada.impuestoRetenido),
+  hijos: String(spec.entrada.hijosMenores17),
+  otros: String(spec.entrada.otrosDependientes),
+  extras: String(spec.entrada.horasExtrasPropinas),
+  aportes: String(spec.entrada.aportesRetiroHsa),
+  id: spec.entrada.tipoId,
+});
+const calcDeepLink = `/?${calcParams.toString()}#calculadora`;
+
+const relacionados = spec.relacionados
+  .map((s) => ESCENARIOS.find((e) => e.slug === s))
+  .filter(Boolean) as EscenarioSpec[];
+
+const articleLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: spec.h1,
+  description: spec.metaDesc,
+  inLanguage: 'es-US',
+  dateModified: '2026-12-18',
+  author: { '@type': 'Organization', name: SITE.name },
+  publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Escenarios', item: `${SITE.url}/escenarios/` },
+    { '@type': 'ListItem', position: 3, name: spec.badge, item: `${SITE.url}/escenarios/${spec.slug}/` },
+  ],
+};
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: spec.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+const textoResumen = `${spec.h1} | Estado: ${calc.etiquetaEstado} | Ingreso: ${formatearUSD(calc.ingresoBruto)} | Retenido: ${formatearUSD(calc.impuestoRetenido)} | Reembolso 2027: ${formatearUSD(calc.reembolsoEstimado, true)} (${calc.fechaEstimadaDeposito}). Ver en ${SITE.url}/escenarios/${spec.slug}/`;
+---
+
+<BaseLayout
+  title={spec.titulo}
+  description={spec.metaDesc}
+  jsonLd={[articleLd, breadcrumbLd, faqLd]}
+>
+  <!-- Hero Light Band -->
+  <section class="bg-white border-b border-[#EEF0F3]">
+    <div class="mx-auto max-w-[1200px] px-4 sm:px-6 py-10 sm:py-14 space-y-6">
+      <nav aria-label="Migas de pan" class="text-[13px] text-[#5B616E] flex flex-wrap items-center gap-2">
+        <a href="/" class="hover:text-[#0052FF]">Inicio</a>
+        <span>/</span>
+        <a href="/escenarios/" class="hover:text-[#0052FF]">Escenarios 2027</a>
+        <span>/</span>
+        <span class="text-[#0A0B0D] font-medium">{spec.badge}</span>
+      </nav>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-8 space-y-4">
+          <span class="cb-badge">{spec.badge} · Temporada IRS 2027</span>
+          <h1 class="cb-display text-[34px] sm:text-[48px] text-[#0A0B0D]">
+            {spec.h1}
+          </h1>
+          <p class="text-[16px] sm:text-[17px] leading-relaxed text-[#5B616E]">
+            {spec.respuestaDirecta}
+          </p>
+        </div>
+
+        <!-- Coinbase Dark Result Summary Card -->
+        <div class="lg:col-span-4 rounded-[24px] bg-[#0A0B0D] text-white p-6 space-y-3">
+          <div class="text-[12px] font-semibold uppercase tracking-wider text-[#A8ACB3]">
+            Reembolso Estimado en Este Escenario
+          </div>
+          <div class={`cb-num text-[44px] font-medium leading-none ${calc.reembolsoEstimado >= 0 ? 'text-[#05B169]' : 'text-[#CF202F]'}`}>
+            {formatearUSD(calc.reembolsoEstimado, true)}
+          </div>
+          <div class="text-[13px] text-[#A8ACB3] space-y-1 pt-1">
+            <div>Estado civil: <strong class="text-white">{calc.etiquetaEstado}</strong></div>
+            <div>Ingreso W-2: <strong class="cb-num text-white">{formatearUSD(calc.ingresoBruto)}</strong> · Retenido: <strong class="cb-num text-white">{formatearUSD(calc.impuestoRetenido)}</strong></div>
+            <div>Tasa efectiva: <strong class="cb-num text-white">{calc.tasaEfectiva}%</strong> · Marginal: <strong class="cb-num text-white">{Math.round(calc.tasaMarginal * 100)}%</strong></div>
+          </div>
+          <div class="pt-2">
+            <a href={calcDeepLink} class="cb-pill-primary w-full h-11 px-4 text-[14px]">
+              Ajustar con mis números →
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Band -->
+  <section class="bg-[#F5F7FA] py-12">
+    <div class="mx-auto max-w-[1200px] px-4 sm:px-6 space-y-10">
+      <!-- Worked Waterfall Table -->
+      <div class="space-y-3">
+        <h2 class="text-[26px] sm:text-[32px] text-[#0A0B0D]">Desglose Exacto Paso a Paso (Cascada IRS 2027)</h2>
+        <div class="cb-card overflow-x-auto">
+          <table class="cb-table">
+            <thead>
+              <tr>
+                <th>Concepto Fiscal</th>
+                <th>Explicación Aplicada</th>
+                <th class="text-right">Monto (USD)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {calc.cascada.map((paso) => (
+                <tr class={paso.tipo === 'resultado' ? 'bg-[#F5F7FA] font-semibold' : ''}>
+                  <td class="font-medium text-[#0A0B0D]">{paso.concepto}</td>
+                  <td class="text-[#5B616E]">{paso.detalle}</td>
+                  <td class={`cb-num text-right font-semibold ${paso.tipo === 'resultado' ? (paso.monto >= 0 ? 'text-[#05B169]' : 'text-[#CF202F]') : paso.monto > 0 && paso.tipo === 'suma' ? 'text-[#05B169]' : 'text-[#0A0B0D]'}`}>
+                    {formatearUSD(paso.monto, paso.tipo === 'suma' || paso.tipo === 'resultado')}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Key Takeaways + Comparative Table -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 cb-card p-6 space-y-4">
+          <h2 class="text-[22px] text-[#0A0B0D]">Puntos clave de este escenario</h2>
+          <ul class="list-disc pl-5 space-y-2.5 text-[14px] leading-relaxed text-[#5B616E]">
+            {spec.claves.map((c) => (
+              <li>{c}</li>
+            ))}
+          </ul>
+          <div class="rounded-2xl bg-[#F5F7FA] border border-[#EEF0F3] p-4 text-[13px] text-[#0A0B0D]">
+            <strong>Cuándo revisar o no aplicar:</strong> {spec.quienDebeRevisar}
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 cb-card p-6 space-y-4 overflow-x-auto">
+          <h2 class="text-[22px] text-[#0A0B0D]">Comparativa de variantes cercanas en 2027</h2>
+          <table class="cb-table">
+            <thead>
+              <tr>
+                <th>Variante</th>
+                <th>Ingreso</th>
+                <th>Impuesto Neto</th>
+                <th>Créditos</th>
+                <th>Reembolso</th>
+              </tr>
+            </thead>
+            <tbody>
+              {spec.comparativa.map((row) => (
+                <tr>
+                  <td class="font-medium">{row.variante}</td>
+                  <td class="cb-num">{row.ingreso}</td>
+                  <td class="cb-num">{row.impuestoNeto}</td>
+                  <td class="text-[13px] text-[#5B616E]">{row.creditos}</td>
+                  <td class="cb-num font-semibold text-[#05B169]">{row.reembolso}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Deep Analysis & Common Mistakes -->
+      <div class="cb-card p-6 sm:p-8 space-y-5">
+        <h2 class="text-[24px] sm:text-[28px] text-[#0A0B0D]">Análisis fiscal detallado y errores que evitar</h2>
+        <div class="space-y-4 text-[15px] leading-relaxed text-[#5B616E]">
+          {spec.analisisProfundo.map((p) => (
+            <p>{p}</p>
+          ))}
+        </div>
+        <div class="pt-2 space-y-2">
+          <h3 class="text-[16px] font-semibold text-[#0A0B0D]">3 errores frecuentes en este perfil:</h3>
+          <ul class="list-disc pl-5 space-y-1.5 text-[14px] text-[#5B616E]">
+            {spec.erroresComunes.map((err) => (
+              <li>{err}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <CopyAndDisclaimer
+        textoCopiar={textoResumen}
+        etiquetaCopiar="Copiar resumen de este cálculo"
+        ctaHref={calcDeepLink}
+        ctaLabel="Abrir calculadora con este escenario →"
+      />
+
+      <!-- Related Scenarios & Internal Links -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-[24px] text-[#0A0B0D]">Otros escenarios y herramientas útiles</h2>
+          <a href="/tablas/" class="text-[14px] font-semibold text-[#0052FF] hover:underline">Ver tablas IRS 2027 →</a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {relacionados.map((rel) => (
+            <a href={`/escenarios/${rel.slug}/`} class="cb-card p-5 hover:border-[#0052FF] transition space-y-1.5">
+              <span class="cb-badge">{rel.badge}</span>
+              <h3 class="text-[16px] font-semibold text-[#0A0B0D]">{rel.titulo}</h3>
+              <p class="text-[13px] text-[#5B616E]">{rel.resumenCorto}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <AffiliateShowcase compact={true} sourceTag={`escenario_${spec.slug}`} />
+
+      <!-- FAQ -->
+      <div class="space-y-4">
+        <h2 class="text-[24px] text-[#0A0B0D]">Preguntas frecuentes</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {spec.faqs.map((f) => (
+            <div class="cb-card p-5 space-y-2">
+              <h3 class="text-[15px] font-semibold text-[#0A0B0D]">{f.q}</h3>
+              <p class="text-[14px] leading-relaxed text-[#5B616E]">{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

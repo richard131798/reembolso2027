@@ -1,0 +1,642 @@
+---
+import { calcularReembolsoIRS2027, formatearUSD } from '../lib/irs-es-2027';
+
+const inicial = calcularReembolsoIRS2027({
+  estadoCivil: 'casado_conjunto',
+  ingresoBruto: 64000,
+  impuestoRetenido: 3400,
+  hijosMenores17: 2,
+  otrosDependientes: 0,
+  horasExtrasPropinas: 0,
+  aportesRetiroHsa: 2000,
+  tipoId: 'ssn',
+});
+---
+
+<section id="calculadora" data-track-sec="calculadora_irs_2027" class="scroll-mt-20">
+  <div class="cb-card overflow-hidden">
+    <!-- Top toolbar with presets & Embed button -->
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#EEF0F3] bg-[#F5F7FA] px-5 py-3.5 sm:px-7">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-[12px] font-semibold text-[#5B616E] mr-1">Perfiles rápidos:</span>
+        <button type="button" data-preset="soltero50" class="cb-preset rounded-full border border-[#DEE1E6] bg-white px-3 py-1.5 text-[12px] font-medium text-[#0A0B0D] hover:border-[#0052FF] hover:text-[#0052FF] transition cursor-pointer">
+          Soltero $50k
+        </button>
+        <button type="button" data-preset="familia2" class="cb-preset rounded-full border border-[#0052FF] bg-[#0052FF] px-3 py-1.5 text-[12px] font-medium text-white transition cursor-pointer">
+          Familia 2 Hijos
+        </button>
+        <button type="button" data-preset="extras" class="cb-preset rounded-full border border-[#DEE1E6] bg-white px-3 py-1.5 text-[12px] font-medium text-[#0A0B0D] hover:border-[#0052FF] hover:text-[#0052FF] transition cursor-pointer">
+          Horas Extras +$9k
+        </button>
+        <button type="button" data-preset="itin" class="cb-preset rounded-full border border-[#DEE1E6] bg-white px-3 py-1.5 text-[12px] font-medium text-[#0A0B0D] hover:border-[#0052FF] hover:text-[#0052FF] transition cursor-pointer">
+          ITIN + Dependientes
+        </button>
+        <button type="button" data-preset="eitc" class="cb-preset rounded-full border border-[#DEE1E6] bg-white px-3 py-1.5 text-[12px] font-medium text-[#0A0B0D] hover:border-[#0052FF] hover:text-[#0052FF] transition cursor-pointer">
+          EITC 2027
+        </button>
+      </div>
+      <div class="flex items-center gap-2 embed-hide">
+        <button
+          type="button"
+          id="btn-embed-copy"
+          class="rounded-full bg-[#EEF0F3] px-3.5 py-1.5 text-[12px] font-semibold text-[#0A0B0D] hover:bg-[#E2E5EA] transition cursor-pointer"
+          title="Copiar código iframe para incrustar esta calculadora"
+        >
+          &lt;&gt; Incrustar
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12">
+      <!-- Left Inputs Panel (7 cols) -->
+      <div class="lg:col-span-7 p-5 sm:p-8 space-y-6 border-b lg:border-b-0 lg:border-r border-[#EEF0F3]">
+        <!-- Segmented Pill Switch for Filing Status -->
+        <div class="space-y-2">
+          <label class="block text-[13px] font-semibold text-[#0A0B0D]">
+            1. Estado civil tributario (Formulario 1040)
+          </label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-2xl bg-[#F5F7FA] p-1.5 border border-[#EEF0F3]" role="radiogroup" aria-label="Estado civil tributario">
+            <button type="button" data-estado="soltero" class="cb-estado-btn rounded-full px-3 py-2 text-[13px] font-semibold text-[#5B616E] transition cursor-pointer">
+              Soltero
+            </button>
+            <button type="button" data-estado="casado_conjunto" class="cb-estado-btn rounded-full bg-[#0052FF] px-3 py-2 text-[13px] font-semibold text-white transition cursor-pointer">
+              Casado
+            </button>
+            <button type="button" data-estado="cabeza_familia" class="cb-estado-btn rounded-full px-3 py-2 text-[13px] font-semibold text-[#5B616E] transition cursor-pointer">
+              Cabeza Fam.
+            </button>
+            <button type="button" data-estado="casado_separado" class="cb-estado-btn rounded-full px-3 py-2 text-[13px] font-semibold text-[#5B616E] transition cursor-pointer">
+              Separado
+            </button>
+          </div>
+          <input type="hidden" id="in-estado" name="estadoCivil" value="casado_conjunto" />
+        </div>
+
+        <!-- Primary Income & Withholding -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label for="in-ingreso" class="block text-[13px] font-semibold text-[#0A0B0D]">
+              Ingreso bruto anual W-2 (USD)
+            </label>
+            <div class="relative">
+              <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#5B616E] cb-num">$</span>
+              <input
+                id="in-ingreso"
+                name="ingresoBruto"
+                type="number"
+                min="0"
+                max="1000000"
+                step="500"
+                value="64000"
+                class="cb-input cb-num pl-8"
+              />
+            </div>
+            <p class="text-[12px] text-[#7C828A]">Casilla 1 de tu W-2 + aportes pre-tax.</p>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="in-retenido" class="block text-[13px] font-semibold text-[#0A0B0D]">
+              Impuesto federal retenido (Casilla 2)
+            </label>
+            <div class="relative">
+              <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#5B616E] cb-num">$</span>
+              <input
+                id="in-retenido"
+                name="impuestoRetenido"
+                type="number"
+                min="0"
+                max="400000"
+                step="100"
+                value="3400"
+                class="cb-input cb-num pl-8"
+              />
+            </div>
+            <p class="text-[12px] text-[#7C828A]">Total federal ya descontado en tus cheques.</p>
+          </div>
+        </div>
+
+        <!-- Dependents & ID Type -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="space-y-1.5">
+            <label for="in-hijos" class="block text-[13px] font-semibold text-[#0A0B0D]">
+              Hijos menores de 17
+            </label>
+            <input
+              id="in-hijos"
+              name="hijosMenores17"
+              type="number"
+              min="0"
+              max="8"
+              step="1"
+              value="2"
+              class="cb-input cb-num"
+            />
+            <p class="text-[12px] text-[#7C828A]">CTC $2,200 / ACTC $1,700.</p>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="in-otros" class="block text-[13px] font-semibold text-[#0A0B0D]">
+              Otros dependientes
+            </label>
+            <input
+              id="in-otros"
+              name="otrosDependientes"
+              type="number"
+              min="0"
+              max="8"
+              step="1"
+              value="0"
+              class="cb-input cb-num"
+            />
+            <p class="text-[12px] text-[#7C828A]">Mayores de 17 o padres ($500).</p>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="in-id" class="block text-[13px] font-semibold text-[#0A0B0D]">
+              Identificación fiscal
+            </label>
+            <select id="in-id" name="tipoId" class="cb-input">
+              <option value="ssn" selected>SSN válido (CTC + EITC)</option>
+              <option value="itin">ITIN (Solo ODC $500)</option>
+            </select>
+            <p class="text-[12px] text-[#7C828A]">Elegibilidad CTC/EITC.</p>
+          </div>
+        </div>
+
+        <!-- Overtime / Tips & 401(k)/HSA -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label for="in-extras" class="block text-[13px] font-semibold text-[#0A0B0D]">
+              Horas extras / Propinas calificadas
+            </label>
+            <div class="relative">
+              <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#5B616E] cb-num">$</span>
+              <input
+                id="in-extras"
+                name="horasExtrasPropinas"
+                type="number"
+                min="0"
+                max="50000"
+                step="250"
+                value="0"
+                class="cb-input cb-num pl-8"
+              />
+            </div>
+            <p class="text-[12px] text-[#7C828A]">Tope $12,500 soltero / $25,000 casados.</p>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="in-aportes" class="block text-[13px] font-semibold text-[#0A0B0D]">
+              Aportes 401(k) / HSA pre-tax
+            </label>
+            <div class="relative">
+              <span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#5B616E] cb-num">$</span>
+              <input
+                id="in-aportes"
+                name="aportesRetiroHsa"
+                type="number"
+                min="0"
+                max="35000"
+                step="250"
+                value="2000"
+                class="cb-input cb-num pl-8"
+              />
+            </div>
+            <p class="text-[12px] text-[#7C828A]">Reduce tu AGI y tasa marginal.</p>
+          </div>
+        </div>
+
+        <!-- ITIN / SSN Dynamic Note -->
+        <div id="out-itin-note" class="rounded-2xl bg-[#F5F7FA] border border-[#EEF0F3] px-4 py-3 text-[13px] leading-relaxed text-[#5B616E]">
+          {inicial.notaItin}
+        </div>
+      </div>
+
+      <!-- Right Live Coinbase Balance & Deduction Waterfall (5 cols) -->
+      <div class="lg:col-span-5 bg-[#F5F7FA] p-5 sm:p-8 flex flex-col justify-between gap-6">
+        <div class="space-y-5">
+          <!-- Oversized Tabular USD Live Balance Card -->
+          <div class="rounded-[24px] bg-[#0A0B0D] text-white p-6 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span id="out-status-label" class="text-[12px] font-semibold uppercase tracking-wider text-[#A8ACB3]">
+                {inicial.reembolsoEstimado >= 0 ? 'Reembolso Federal Estimado 2027' : 'Saldo Estimado a Pagar'}
+              </span>
+              <span class="rounded-full bg-[#16181C] px-2.5 py-0.5 text-[11px] font-medium text-[#A8ACB3] cb-num">
+                USD
+              </span>
+            </div>
+
+            <div
+              id="out-reembolso"
+              class={`cb-num text-[44px] sm:text-[52px] font-medium leading-none tracking-tight ${inicial.reembolsoEstimado >= 0 ? 'text-[#05B169]' : 'text-[#CF202F]'}`}
+            >
+              {formatearUSD(inicial.reembolsoEstimado, true)}
+            </div>
+
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-[13px] text-[#A8ACB3]">
+              <span>Tasa efectiva: <strong id="out-tasa-efectiva" class="cb-num text-white">{inicial.tasaEfectiva}%</strong></span>
+              <span>Tramo marginal: <strong id="out-tasa-marginal" class="cb-num text-white">{Math.round(inicial.tasaMarginal * 100)}%</strong></span>
+            </div>
+
+            <!-- PATH Act Alert Pill -->
+            <div
+              id="out-path-box"
+              class={`rounded-xl px-3.5 py-2.5 text-[12px] leading-snug ${inicial.aplicaLeyPath ? 'bg-[#16181C] border border-[#F4B000]/40 text-[#F4B000]' : 'bg-[#16181C] border border-white/10 text-[#A8ACB3]'}`}
+            >
+              <strong id="out-path-title" class="block font-semibold">
+                {inicial.aplicaLeyPath ? 'Aviso Ley PATH Activa (ACTC / EITC)' : 'Depósito Directo Estándar (Sin Retención PATH)'}
+              </strong>
+              <span id="out-fecha-deposito" class="text-white/90">{inicial.fechaEstimadaDeposito}</span>
+            </div>
+          </div>
+
+          <!-- Clean Deduction Waterfall -->
+          <div class="rounded-[20px] bg-white border border-[#DEE1E6] p-5 space-y-3">
+            <div class="flex items-center justify-between border-b border-[#EEF0F3] pb-2.5">
+              <h3 class="text-[14px] font-semibold text-[#0A0B0D]">Cascada de Deducciones e Impuestos</h3>
+              <span id="out-estado-badge" class="text-[12px] font-medium text-[#5B616E]">{inicial.etiquetaEstado}</span>
+            </div>
+            <dl id="out-cascada" class="space-y-2 text-[13px]">
+              {inicial.cascada.map((paso) => (
+                <div class={`flex items-baseline justify-between gap-3 ${paso.tipo === 'resultado' ? 'pt-2.5 mt-2 border-t border-[#DEE1E6] font-semibold text-[#0A0B0D]' : ''}`}>
+                  <dt class="text-[#5B616E]">{paso.concepto}</dt>
+                  <dd class={`cb-num shrink-0 ${paso.tipo === 'resultado' ? (paso.monto >= 0 ? 'text-[#05B169] text-[15px]' : 'text-[#CF202F] text-[15px]') : paso.monto > 0 && paso.tipo === 'suma' ? 'text-[#05B169]' : 'text-[#0A0B0D]'}`}>
+                    {formatearUSD(paso.monto, paso.tipo === 'suma' || paso.tipo === 'resultado')}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+
+        <!-- Action Pills: PNG Card + Copy Summary -->
+        <div class="space-y-2.5">
+          <button
+            type="button"
+            id="btn-png-card"
+            class="cb-pill-primary w-full h-12 px-5 text-[15px] cursor-pointer"
+          >
+            Descargar Tarjeta PNG 1200×630
+          </button>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              id="btn-copy-resumen"
+              class="cb-pill-secondary h-11 px-4 text-[13px] cursor-pointer"
+            >
+              Copiar resumen
+            </button>
+            <button
+              type="button"
+              id="btn-copy-link"
+              class="cb-pill-secondary h-11 px-4 text-[13px] cursor-pointer"
+            >
+              Copiar enlace
+            </button>
+          </div>
+          <p id="out-toast" class="text-center text-[12px] font-medium text-[#0052FF] min-h-[18px]" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { calcularReembolsoIRS2027, formatearUSD, type EstadoCivil, type TipoIdentificacion } from '../lib/irs-es-2027';
+
+  function safeCopy(text: string): Promise<boolean> {
+    if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(() => true).catch(() => fallbackCopy(text));
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  function fallbackCopy(text: string): boolean {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  const PRESETS: Record<string, {
+    estadoCivil: EstadoCivil;
+    ingresoBruto: number;
+    impuestoRetenido: number;
+    hijosMenores17: number;
+    otrosDependientes: number;
+    horasExtrasPropinas: number;
+    aportesRetiroHsa: number;
+    tipoId: TipoIdentificacion;
+  }> = {
+    soltero50: { estadoCivil: 'soltero', ingresoBruto: 50000, impuestoRetenido: 4600, hijosMenores17: 0, otrosDependientes: 0, horasExtrasPropinas: 0, aportesRetiroHsa: 2000, tipoId: 'ssn' },
+    familia2: { estadoCivil: 'casado_conjunto', ingresoBruto: 64000, impuestoRetenido: 3400, hijosMenores17: 2, otrosDependientes: 0, horasExtrasPropinas: 0, aportesRetiroHsa: 2000, tipoId: 'ssn' },
+    extras: { estadoCivil: 'soltero', ingresoBruto: 58000, impuestoRetenido: 5400, hijosMenores17: 0, otrosDependientes: 0, horasExtrasPropinas: 9000, aportesRetiroHsa: 1500, tipoId: 'ssn' },
+    itin: { estadoCivil: 'casado_conjunto', ingresoBruto: 44000, impuestoRetenido: 2200, hijosMenores17: 2, otrosDependientes: 0, horasExtrasPropinas: 0, aportesRetiroHsa: 0, tipoId: 'itin' },
+    eitc: { estadoCivil: 'cabeza_familia', ingresoBruto: 34000, impuestoRetenido: 1100, hijosMenores17: 2, otrosDependientes: 0, horasExtrasPropinas: 0, aportesRetiroHsa: 0, tipoId: 'ssn' },
+  };
+
+  const inEstado = document.getElementById('in-estado') as HTMLInputElement | null;
+  const inIngreso = document.getElementById('in-ingreso') as HTMLInputElement | null;
+  const inRetenido = document.getElementById('in-retenido') as HTMLInputElement | null;
+  const inHijos = document.getElementById('in-hijos') as HTMLInputElement | null;
+  const inOtros = document.getElementById('in-otros') as HTMLInputElement | null;
+  const inExtras = document.getElementById('in-extras') as HTMLInputElement | null;
+  const inAportes = document.getElementById('in-aportes') as HTMLInputElement | null;
+  const inId = document.getElementById('in-id') as HTMLSelectElement | null;
+
+  const outReembolso = document.getElementById('out-reembolso');
+  const outStatusLabel = document.getElementById('out-status-label');
+  const outTasaEfectiva = document.getElementById('out-tasa-efectiva');
+  const outTasaMarginal = document.getElementById('out-tasa-marginal');
+  const outPathBox = document.getElementById('out-path-box');
+  const outPathTitle = document.getElementById('out-path-title');
+  const outFechaDeposito = document.getElementById('out-fecha-deposito');
+  const outEstadoBadge = document.getElementById('out-estado-badge');
+  const outItinNote = document.getElementById('out-itin-note');
+  const outCascada = document.getElementById('out-cascada');
+  const outToast = document.getElementById('out-toast');
+
+  const estadoBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.cb-estado-btn'));
+  const presetBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('.cb-preset'));
+
+  function showToast(msg: string) {
+    if (!outToast) return;
+    outToast.textContent = msg;
+    window.setTimeout(() => {
+      if (outToast.textContent === msg) outToast.textContent = '';
+    }, 3200);
+  }
+
+  function setEstadoVisual(estado: EstadoCivil) {
+    if (inEstado) inEstado.value = estado;
+    estadoBtns.forEach((btn) => {
+      const active = btn.dataset.estado === estado;
+      btn.className = active
+        ? 'cb-estado-btn rounded-full bg-[#0052FF] px-3 py-2 text-[13px] font-semibold text-white transition cursor-pointer'
+        : 'cb-estado-btn rounded-full px-3 py-2 text-[13px] font-semibold text-[#5B616E] hover:text-[#0A0B0D] transition cursor-pointer';
+    });
+  }
+
+  function readEntrada() {
+    return {
+      estadoCivil: ((inEstado?.value || 'casado_conjunto') as EstadoCivil),
+      ingresoBruto: Number(inIngreso?.value || 0),
+      impuestoRetenido: Number(inRetenido?.value || 0),
+      hijosMenores17: Number(inHijos?.value || 0),
+      otrosDependientes: Number(inOtros?.value || 0),
+      horasExtrasPropinas: Number(inExtras?.value || 0),
+      aportesRetiroHsa: Number(inAportes?.value || 0),
+      tipoId: ((inId?.value || 'ssn') as TipoIdentificacion),
+    };
+  }
+
+  let ultimoResultado = calcularReembolsoIRS2027(readEntrada());
+
+  function render() {
+    const res = calcularReembolsoIRS2027(readEntrada());
+    ultimoResultado = res;
+
+    if (outStatusLabel) {
+      outStatusLabel.textContent =
+        res.reembolsoEstimado >= 0 ? 'Reembolso Federal Estimado 2027' : 'Saldo Estimado a Pagar';
+    }
+    if (outReembolso) {
+      outReembolso.textContent = formatearUSD(res.reembolsoEstimado, true);
+      outReembolso.className = `cb-num text-[44px] sm:text-[52px] font-medium leading-none tracking-tight ${
+        res.reembolsoEstimado >= 0 ? 'text-[#05B169]' : 'text-[#CF202F]'
+      }`;
+    }
+    if (outTasaEfectiva) outTasaEfectiva.textContent = `${res.tasaEfectiva}%`;
+    if (outTasaMarginal) outTasaMarginal.textContent = `${Math.round(res.tasaMarginal * 100)}%`;
+    if (outEstadoBadge) outEstadoBadge.textContent = res.etiquetaEstado;
+    if (outItinNote) outItinNote.textContent = res.notaItin;
+    if (outPathTitle) {
+      outPathTitle.textContent = res.aplicaLeyPath
+        ? 'Aviso Ley PATH Activa (ACTC / EITC)'
+        : 'Depósito Directo Estándar (Sin Retención PATH)';
+    }
+    if (outFechaDeposito) outFechaDeposito.textContent = res.fechaEstimadaDeposito;
+    if (outPathBox) {
+      outPathBox.className = res.aplicaLeyPath
+        ? 'rounded-xl px-3.5 py-2.5 text-[12px] leading-snug bg-[#16181C] border border-[#F4B000]/40 text-[#F4B000]'
+        : 'rounded-xl px-3.5 py-2.5 text-[12px] leading-snug bg-[#16181C] border border-white/10 text-[#A8ACB3]';
+    }
+
+    if (outCascada) {
+      outCascada.innerHTML = res.cascada
+        .map((p) => {
+          const isRes = p.tipo === 'resultado';
+          const rowCls = isRes
+            ? 'flex items-baseline justify-between gap-3 pt-2.5 mt-2 border-t border-[#DEE1E6] font-semibold text-[#0A0B0D]'
+            : 'flex items-baseline justify-between gap-3';
+          const numCls = isRes
+            ? p.monto >= 0
+              ? 'cb-num shrink-0 text-[#05B169] text-[15px]'
+              : 'cb-num shrink-0 text-[#CF202F] text-[15px]'
+            : p.monto > 0 && p.tipo === 'suma'
+              ? 'cb-num shrink-0 text-[#05B169]'
+              : 'cb-num shrink-0 text-[#0A0B0D]';
+          const formatted = formatearUSD(p.monto, p.tipo === 'suma' || isRes);
+          return `<div class="${rowCls}"><dt class="text-[#5B616E]">${p.concepto}</dt><dd class="${numCls}">${formatted}</dd></div>`;
+        })
+        .join('');
+    }
+  }
+
+  function applyPreset(key: string) {
+    const p = PRESETS[key];
+    if (!p) return;
+    setEstadoVisual(p.estadoCivil);
+    if (inIngreso) inIngreso.value = String(p.ingresoBruto);
+    if (inRetenido) inRetenido.value = String(p.impuestoRetenido);
+    if (inHijos) inHijos.value = String(p.hijosMenores17);
+    if (inOtros) inOtros.value = String(p.otrosDependientes);
+    if (inExtras) inExtras.value = String(p.horasExtrasPropinas);
+    if (inAportes) inAportes.value = String(p.aportesRetiroHsa);
+    if (inId) inId.value = p.tipoId;
+    presetBtns.forEach((b) => {
+      const act = b.dataset.preset === key;
+      b.className = act
+        ? 'cb-preset rounded-full border border-[#0052FF] bg-[#0052FF] px-3 py-1.5 text-[12px] font-medium text-white transition cursor-pointer'
+        : 'cb-preset rounded-full border border-[#DEE1E6] bg-white px-3 py-1.5 text-[12px] font-medium text-[#0A0B0D] hover:border-[#0052FF] hover:text-[#0052FF] transition cursor-pointer';
+    });
+    render();
+  }
+
+  function hydrateFromUrl() {
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const estado = sp.get('estado');
+      if (estado && ['soltero', 'casado_conjunto', 'cabeza_familia', 'casado_separado'].includes(estado)) {
+        setEstadoVisual(estado as EstadoCivil);
+      }
+      if (sp.has('ingreso') && inIngreso) inIngreso.value = String(Math.max(0, Number(sp.get('ingreso')) || 0));
+      if (sp.has('retenido') && inRetenido) inRetenido.value = String(Math.max(0, Number(sp.get('retenido')) || 0));
+      if (sp.has('hijos') && inHijos) inHijos.value = String(Math.max(0, Number(sp.get('hijos')) || 0));
+      if (sp.has('otros') && inOtros) inOtros.value = String(Math.max(0, Number(sp.get('otros')) || 0));
+      if (sp.has('extras') && inExtras) inExtras.value = String(Math.max(0, Number(sp.get('extras')) || 0));
+      if (sp.has('aportes') && inAportes) inAportes.value = String(Math.max(0, Number(sp.get('aportes')) || 0));
+      if (sp.has('id') && inId && (sp.get('id') === 'itin' || sp.get('id') === 'ssn')) {
+        inId.value = sp.get('id') as string;
+      }
+    } catch {}
+  }
+
+  function generarTarjetaPng() {
+    const res = ultimoResultado;
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200;
+    canvas.height = 630;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Fondo Coinbase Dark Editorial
+    ctx.fillStyle = '#0A0B0D';
+    ctx.fillRect(0, 0, 1200, 630);
+
+    // Acento superior Coinbase Blue
+    ctx.fillStyle = '#0052FF';
+    ctx.fillRect(0, 0, 1200, 10);
+
+    // Badge superior
+    ctx.fillStyle = '#16181C';
+    ctx.beginPath();
+    ctx.roundRect(64, 56, 360, 44, 22);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '600 18px Inter, -apple-system, sans-serif';
+    ctx.fillText('TARJETA DE REEMBOLSO IRS 2027', 88, 84);
+
+    // Estado civil
+    ctx.fillStyle = '#A8ACB3';
+    ctx.font = '500 22px Inter, -apple-system, sans-serif';
+    ctx.fillText(`Estado civil: ${res.etiquetaEstado}  ·  Ingreso W-2: ${formatearUSD(res.ingresoBruto)}`, 64, 152);
+
+    // Monto principal gigante
+    ctx.fillStyle = res.reembolsoEstimado >= 0 ? '#05B169' : '#CF202F';
+    ctx.font = '600 112px "JetBrains Mono", monospace';
+    ctx.fillText(formatearUSD(res.reembolsoEstimado, true), 64, 286);
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '400 28px Inter, -apple-system, sans-serif';
+    ctx.fillText(
+      res.reembolsoEstimado >= 0 ? 'Reembolso federal estimado (Año Fiscal 2026)' : 'Saldo federal estimado a pagar',
+      64,
+      340
+    );
+
+    // Tarjetas de desglose
+    const cajas = [
+      { label: 'Deducción Estándar', val: formatearUSD(res.deduccionEstandar) },
+      { label: 'Créditos Familia (CTC/ACTC)', val: formatearUSD(res.ctcNoReembolsable + res.actcReembolsable + res.odcNoReembolsable) },
+      { label: 'EITC Reembolsable', val: formatearUSD(res.eitcReembolsable) },
+      { label: 'Tasa Efectiva', val: `${res.tasaEfectiva}%` },
+    ];
+    cajas.forEach((c, idx) => {
+      const x = 64 + idx * 274;
+      const y = 392;
+      ctx.fillStyle = '#16181C';
+      ctx.beginPath();
+      ctx.roundRect(x, y, 254, 118, 20);
+      ctx.fill();
+      ctx.fillStyle = '#A8ACB3';
+      ctx.font = '500 16px Inter, -apple-system, sans-serif';
+      ctx.fillText(c.label, x + 22, y + 42);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '600 30px "JetBrains Mono", monospace';
+      ctx.fillText(c.val, x + 22, y + 88);
+    });
+
+    // Pie con fecha y marca
+    ctx.fillStyle = res.aplicaLeyPath ? '#F4B000' : '#05B169';
+    ctx.font = '600 18px Inter, -apple-system, sans-serif';
+    ctx.fillText(
+      res.aplicaLeyPath
+        ? 'Ley PATH activa: depósito estimado 26 feb – 3 mar 2027'
+        : 'Sin retención PATH: depósito directo estándar 10–21 días',
+      64,
+      572
+    );
+
+    ctx.fillStyle = '#0052FF';
+    ctx.font = '600 22px Inter, -apple-system, sans-serif';
+    ctx.fillText('reembolso2027.com', 930, 572);
+
+    const url = canvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `reembolso-irs-2027-${res.estadoCivil}.png`;
+    a.click();
+    showToast('Tarjeta PNG 1200×630 descargada.');
+  }
+
+  estadoBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const e = btn.dataset.estado as EstadoCivil;
+      setEstadoVisual(e);
+      render();
+    });
+  });
+
+  presetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.preset) applyPreset(btn.dataset.preset);
+    });
+  });
+
+  [inIngreso, inRetenido, inHijos, inOtros, inExtras, inAportes, inId].forEach((el) => {
+    el?.addEventListener('input', render);
+    el?.addEventListener('change', render);
+  });
+
+  document.getElementById('btn-png-card')?.addEventListener('click', generarTarjetaPng);
+
+  document.getElementById('btn-copy-resumen')?.addEventListener('click', async () => {
+    const r = ultimoResultado;
+    const texto = [
+      `Estimación Reembolso IRS 2027 (${r.etiquetaEstado})`,
+      `Ingreso W-2: ${formatearUSD(r.ingresoBruto)} | Retenido: ${formatearUSD(r.impuestoRetenido)}`,
+      `Deducción estándar: ${formatearUSD(r.deduccionEstandar)} | Horas extras: ${formatearUSD(r.deduccionHorasExtras)}`,
+      `CTC/ACTC: ${formatearUSD(r.ctcNoReembolsable + r.actcReembolsable)} | EITC: ${formatearUSD(r.eitcReembolsable)}`,
+      `Resultado estimado: ${formatearUSD(r.reembolsoEstimado, true)} (${r.fechaEstimadaDeposito})`,
+      `Calculado en https://reembolso2027.com/`,
+    ].join('\n');
+    const ok = await safeCopy(texto);
+    showToast(ok ? 'Resumen copiado al portapapeles.' : 'No se pudo copiar automáticamente.');
+  });
+
+  document.getElementById('btn-copy-link')?.addEventListener('click', async () => {
+    const e = readEntrada();
+    const u = new URL(window.location.origin + '/');
+    u.searchParams.set('estado', e.estadoCivil);
+    u.searchParams.set('ingreso', String(e.ingresoBruto));
+    u.searchParams.set('retenido', String(e.impuestoRetenido));
+    u.searchParams.set('hijos', String(e.hijosMenores17));
+    if (e.otrosDependientes) u.searchParams.set('otros', String(e.otrosDependientes));
+    if (e.horasExtrasPropinas) u.searchParams.set('extras', String(e.horasExtrasPropinas));
+    if (e.aportesRetiroHsa) u.searchParams.set('aportes', String(e.aportesRetiroHsa));
+    if (e.tipoId === 'itin') u.searchParams.set('id', 'itin');
+    u.hash = 'calculadora';
+    const ok = await safeCopy(u.toString());
+    showToast(ok ? 'Enlace personalizado copiado.' : 'No se pudo copiar el enlace.');
+  });
+
+  document.getElementById('btn-embed-copy')?.addEventListener('click', async () => {
+    const snippet = `<iframe src="https://reembolso2027.com/?embed=1#calculadora" width="100%" height="760" style="border:1px solid #DEE1E6;border-radius:20px;" loading="lazy" title="Calculadora de Reembolso IRS 2027"></iframe>`;
+    const ok = await safeCopy(snippet);
+    showToast(ok ? 'Código iframe (?embed=1) copiado.' : 'No se pudo copiar el código.');
+  });
+
+  hydrateFromUrl();
+  render();
+</script>

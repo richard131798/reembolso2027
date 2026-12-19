@@ -1,0 +1,354 @@
+---
+import '../styles/global.css';
+import { SITE } from '../config/site';
+import NextStepStrip, { type NextStepItem } from '../components/NextStepStrip.astro';
+import SiteTelemetry from '@mf/core/telemetry/SiteTelemetry.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  lang?: string;
+  hreflangLinks?: { lang: string; href: string }[];
+  noindex?: boolean;
+  ogImage?: string;
+  pageType?: string;
+  nextSteps?: NextStepItem[];
+  hideNextSteps?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title = 'Calculadora de Reembolso IRS 2027 en Español',
+  description = SITE.description,
+  canonical,
+  lang,
+  hreflangLinks = [],
+  noindex = false,
+  ogImage = `${SITE.url}/og-cover.png`,
+  pageType,
+  nextSteps,
+  hideNextSteps = false,
+  jsonLd,
+} = Astro.props;
+
+const fullTitle = title.includes(SITE.name) || title.length > 41 ? title : `${title} | ${SITE.name}`;
+const rawDesc = String(description || SITE.description || '').replace(/\s+/g, ' ').trim();
+const safeDescription =
+  rawDesc.length > 155
+    ? rawDesc.slice(0, 154).replace(/\s+\S*$/, '').replace(/[,;:\s-]+$/, '') + '…'
+    : rawDesc;
+const cleanPathname = Astro.url.pathname.replace(/\/index\.html$/i, '/').replace(/\.html$/i, '') || '/';
+const canonicalUrl = canonical || new URL(cleanPathname, SITE.url).toString();
+const siteLang = lang || (SITE as any).lang || 'es';
+const siteLocale = (SITE as any).locale || 'es_US';
+const googleFontsUrl = String((SITE as any).googleFontsUrl || '').trim();
+const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<!doctype html>
+<html lang={siteLang} data-page-type={pageType}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style is:inline>
+      html.is-embed header,
+      html.is-embed footer,
+      html.is-embed .embed-hide { display: none !important; }
+      html.is-embed main { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+    </style>
+    <script is:inline>
+      try { if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.classList.add('is-embed'); } catch (e) {}
+    </script>
+    <title>{fullTitle}</title>
+    <meta name="description" content={safeDescription} />
+    <link rel="canonical" href={canonicalUrl} />
+    {hreflangLinks.map((hl) => (
+      <link rel="alternate" hreflang={hl.lang} href={hl.href} />
+    ))}
+    <link rel="ai-catalog" href="/.well-known/ai-catalog.json" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {googleFontsUrl && (
+      <>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link rel="stylesheet" href={googleFontsUrl} media="print" onload="this.media='all'" />
+        <noscript><link rel="stylesheet" href={googleFontsUrl} /></noscript>
+      </>
+    )}
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={siteLocale} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={safeDescription} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={safeDescription} />
+    <meta name="twitter:image" content={ogImage} />
+    {jsonLdList.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+    ))}
+    <script is:inline>
+      (function () {
+        try {
+          var REF_MAP = {
+            a: 'blog:writeas', b: 'backlink:dir', c: 'blog:github_gist', d: 'blog:devto', e: 'social:pixelfed', f: 'social:facebook', g: 'social:gumroad', h: 'blog:hashnode', i: 'video:instagram', j: 'social:lemmy', k: 'video:tiktok', l: 'social:linkedin', m: 'blog:medium', n: 'blog:buttondown', o: 'social:discord', p: 'social:pinterest', q: 'social:misskey', r: 'blog:telegraph', s: 'social:mastodon', t: 'social:tumblr', u: 'social:bluesky', v: 'video:pinterest', w: 'blog:wordpress', x: 'social:x', y: 'video:youtube', z: 'blog:ghost', tg: 'social:telegram', ss: 'blog:substack',
+            'chatgpt.com': 'seo:chatgpt', chatgpt: 'seo:chatgpt', 'perplexity.ai': 'seo:perplexity', perplexity: 'seo:perplexity',
+            'claude.ai': 'seo:claude', claude: 'seo:claude', 'gemini.google.com': 'seo:gemini', gemini: 'seo:gemini',
+            'copilot.microsoft.com': 'seo:copilot', copilot: 'seo:copilot',
+            devto: 'blog:devto', hn: 'blog:hashnode', hashnode: 'blog:hashnode', wp: 'blog:wordpress', wordpress: 'blog:wordpress', md: 'blog:medium', medium: 'blog:medium', substack: 'blog:substack', telegraph: 'blog:telegraph', gist: 'blog:github_gist', writeas: 'blog:writeas', ghost: 'blog:ghost', buttondown: 'blog:buttondown', quora: 'blog:quora', blog: 'blog:other',
+            pin: 'social:pinterest', fb: 'social:facebook', facebook: 'social:facebook', pinterest: 'social:pinterest', tb: 'social:tumblr', tumblr: 'social:tumblr', mstd: 'social:mastodon', mastodon: 'social:mastodon', bsky: 'social:bluesky', bluesky: 'social:bluesky', telegram: 'social:telegram', gm: 'social:gumroad', gumroad: 'social:gumroad', li: 'social:linkedin', linkedin: 'social:linkedin', discord: 'social:discord', lemmy: 'social:lemmy', pixelfed: 'social:pixelfed', misskey: 'social:misskey', xcom: 'social:x', twitter: 'social:x', reddit: 'social:reddit', hackernews: 'social:hackernews', social: 'social:other',
+            yt: 'video:youtube', youtube: 'video:youtube', tt: 'video:tiktok', tiktok: 'video:tiktok', ig: 'video:instagram', instagram: 'video:instagram', pinv: 'video:pinterest', video: 'video:other',
+            backlink: 'backlink:dir', producthunt: 'backlink:producthunt', ph: 'backlink:producthunt', saashub: 'backlink:saashub', alternativeto: 'backlink:alternativeto', uneed: 'backlink:uneed', gravatar: 'backlink:gravatar'
+          };
+          var isNewSession = false;
+          var sid = '';
+          try {
+            sid = sessionStorage.getItem('_sid') || '';
+            if (!sid || sid.length < 6) {
+              isNewSession = true;
+              sid = (Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).slice(0, 10);
+              sessionStorage.setItem('_sid', sid);
+            }
+          } catch (e) {
+            isNewSession = true;
+            sid = (Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).slice(0, 10);
+          }
+          window.__sid = sid;
+          var lp = location.pathname;
+          try {
+            var storedLp = sessionStorage.getItem('_lp') || '';
+            if (!storedLp) { sessionStorage.setItem('_lp', lp.slice(0, 100)); }
+            else { lp = storedLp; }
+          } catch (e) {}
+          window.__lp = lp;
+          var u = new URL(location.href);
+          var rawRefParam = (u.searchParams.get('r') || u.searchParams.get('ref') || u.searchParams.get('utm_source') || '').toLowerCase().trim();
+          var extRef = '';
+          if (document.referrer) {
+            try {
+              var ru = new URL(document.referrer);
+              var rHost = ru.hostname.toLowerCase().replace(/^www\./, '');
+              var ownH = location.hostname.toLowerCase().replace(/^www\./, '');
+              if (rHost && rHost !== ownH && rHost !== 'localhost' && rHost !== '127.0.0.1') {
+                extRef = document.referrer.slice(0, 140);
+              }
+            } catch (e) {}
+          }
+          var classifyExt = function (refUrl, landingPath) {
+            try {
+              var rh = new URL(refUrl).hostname.toLowerCase().replace(/^www\./, '');
+              if (/(google\.|bing\.com|duckduckgo\.com|yahoo\.com|yandex\.|baidu\.com|chatgpt\.com|perplexity\.ai|claude\.ai|gemini\.google\.com|copilot\.microsoft\.com|search\.brave\.com|ecosia\.org|kagi\.com)/.test(rh)) return 'seo:' + rh + '|lp:' + landingPath;
+              if (/(dev\.to|hashnode\.com|medium\.com|wordpress\.com|substack\.com|telegra\.ph|gist\.github\.com|write\.as|quora\.com)/.test(rh)) return 'blog:' + rh + '|lp:' + landingPath;
+              if (/(youtube\.com|youtu\.be|tiktok\.com|instagram\.com)/.test(rh)) return 'video:' + rh + '|lp:' + landingPath;
+              if (/(pinterest\.|pin\.it|tumblr\.com|mastodon|bsky\.app|gumroad\.com|t\.me|telegram|twitter\.com|x\.com|t\.co|reddit\.com|redd\.it|facebook\.com|fb\.me|linkedin\.com|lnkd\.in|news\.ycombinator\.com)/.test(rh)) return 'social:' + rh + '|lp:' + landingPath;
+              return 'backlink:' + rh + '|lp:' + landingPath;
+            } catch (e) { return ''; }
+          };
+          var attr = '';
+          if (rawRefParam) {
+            var m = rawRefParam.match(/^([a-z]{1,2})(\d+)$/) || rawRefParam.match(/^([a-z0-9_.-]+?)(?:-([a-z0-9]+))?$/);
+            var baseKey = REF_MAP[rawRefParam] ? rawRefParam : (m ? m[1] : rawRefParam);
+            var postTag = !REF_MAP[rawRefParam] && m && m[2] ? ('#' + m[2]) : '';
+            var mapped = REF_MAP[baseKey] || ('social:' + baseKey.slice(0, 20));
+            attr = mapped + postTag + '|lp:' + lp;
+            try { localStorage.setItem('_ref', attr.slice(0, 195)); localStorage.setItem('_ref_exp', String(Date.now() + 14 * 86400000)); } catch (e) {}
+            try { sessionStorage.setItem('_ref', attr.slice(0, 195)); } catch (e) {}
+            u.searchParams.delete('r'); u.searchParams.delete('ref'); u.searchParams.delete('utm_source'); u.searchParams.delete('utm_medium'); u.searchParams.delete('utm_campaign');
+            history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + (u.hash || ''));
+          } else {
+            try { var exp = Number(localStorage.getItem('_ref_exp') || 0); if (exp && Date.now() < exp) attr = localStorage.getItem('_ref') || ''; } catch (e) {}
+            if (!attr) { try { attr = sessionStorage.getItem('_ref') || ''; } catch (e) {} }
+            if (extRef && (!attr || isNewSession)) {
+              var nextAttr = classifyExt(extRef, lp);
+              if (nextAttr) {
+                attr = nextAttr;
+                try { localStorage.setItem('_ref', attr.slice(0, 195)); localStorage.setItem('_ref_exp', String(Date.now() + 14 * 86400000)); } catch (e) {}
+                try { sessionStorage.setItem('_ref', attr.slice(0, 195)); } catch (e) {}
+              }
+            }
+          }
+          window.__ref = attr;
+          var qaFlag = u.searchParams.get('qa');
+          if (qaFlag === '1' || qaFlag === '0') {
+            try {
+              if (qaFlag === '1') localStorage.setItem('_adm', '1');
+              else localStorage.removeItem('_adm');
+            } catch (e) {}
+            u.searchParams.delete('qa');
+            history.replaceState(null, '', u.pathname + (u.search ? u.search : '') + (u.hash || ''));
+          }
+          var isAdm = false;
+          try { isAdm = localStorage.getItem('_adm') === '1'; } catch (e) {}
+          window.__isAdm = isAdm;
+          var patchGoLink = function (ev) {
+            try {
+              var a = ev.target && ev.target.closest ? ev.target.closest('a[href^="/api/go"]') : null;
+              if (!a) return;
+              var gu = new URL(a.getAttribute('href'), location.origin);
+              if (sid && !gu.searchParams.get('sid')) gu.searchParams.set('sid', sid);
+              if (attr && !gu.searchParams.get('attr')) gu.searchParams.set('attr', attr);
+              if (isAdm) gu.searchParams.set('adm', '1');
+              a.setAttribute('href', gu.pathname + gu.search);
+            } catch (e) {}
+          };
+          ['pointerdown', 'focusin', 'auxclick', 'click'].forEach(function (t) {
+            document.addEventListener(t, patchGoLink, true);
+          });
+          if (window.fetch) {
+            var origFetch = window.fetch.bind(window);
+            window.fetch = function (input, init) {
+              try {
+                var urlStr = typeof input === 'string' ? input : (input && input.url) || '';
+                if (urlStr.indexOf('/api/track') !== -1) {
+                  if (isAdm) {
+                    return Promise.resolve(new Response('{"ok":true,"skipped":"admin"}', { status: 200, headers: { 'Content-Type': 'application/json' } }));
+                  }
+                  if (init && typeof init.body === 'string') {
+                    var obj = JSON.parse(init.body);
+                    var changed = false;
+                    var fallbackRef = attr || (lp ? ('direct|lp:' + lp) : '');
+                    if (!obj.referrer && fallbackRef) { obj.referrer = fallbackRef; changed = true; }
+                    if (!obj.sid && sid) { obj.sid = sid; changed = true; }
+                    if (changed) init = Object.assign({}, init, { body: JSON.stringify(obj) });
+                  }
+                } else if ((urlStr.indexOf('/api/unlock') !== -1 || urlStr.indexOf('/api/submit') !== -1) && init && typeof init.body === 'string') {
+                  var uObj = JSON.parse(init.body);
+                  var uChanged = false;
+                  if (!uObj.referrer && attr) { uObj.referrer = attr; uChanged = true; }
+                  if (!uObj.sid && sid) { uObj.sid = sid; uChanged = true; }
+                  if (uChanged) init = Object.assign({}, init, { body: JSON.stringify(uObj) });
+                }
+              } catch (e) {}
+              return origFetch(input, init);
+            };
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen antialiased flex flex-col bg-white text-[#0A0B0D]">
+    <!-- Coinbase-style 64px top-nav-light -->
+    <header class="sticky top-0 z-40 h-16 bg-white/95 backdrop-blur border-b border-[#EEF0F3]">
+      <div class="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
+        <a href="/" class="flex items-center gap-2.5 shrink-0" aria-label="Inicio Reembolso2027">
+          <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#0052FF] text-white text-xs font-semibold tracking-tight">
+            R27
+          </span>
+          <span class="text-[19px] font-semibold tracking-tight text-[#0052FF]">
+            reembolso2027
+          </span>
+        </a>
+
+        <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-7 text-[14px] font-medium text-[#0A0B0D]">
+          <a href="/#calculadora" class="hover:text-[#0052FF] transition-colors">Calculadora</a>
+          <a href="/calendario/" class="hover:text-[#0052FF] transition-colors">Calendario IRS</a>
+          <a href="/tablas/" class="hover:text-[#0052FF] transition-colors">Tablas 2027</a>
+          <a href="/escenarios/" class="hover:text-[#0052FF] transition-colors">Escenarios</a>
+          <a href="/guides/" class="hover:text-[#0052FF] transition-colors">Guías</a>
+        </nav>
+
+        <div class="flex items-center gap-2.5">
+          <a href="/#calculadora" class="cb-pill-primary h-10 px-4 sm:px-5 text-[14px] whitespace-nowrap">
+            Calcular gratis
+          </a>
+          <details class="relative md:hidden">
+            <summary
+              aria-label="Abrir menú de navegación"
+              class="list-none cursor-pointer flex h-10 w-10 items-center justify-center rounded-full bg-[#EEF0F3] text-[#0A0B0D] text-base font-semibold select-none"
+            >
+              ☰
+            </summary>
+            <div class="absolute right-0 mt-2 w-56 rounded-2xl border border-[#DEE1E6] bg-white p-2 shadow-lg z-50 flex flex-col gap-0.5 text-[14px]">
+              <a href="/#calculadora" class="rounded-xl px-3.5 py-2.5 font-semibold text-[#0052FF] hover:bg-[#F5F7FA]">Calculadora 2027</a>
+              <a href="/calendario/" class="rounded-xl px-3.5 py-2.5 font-medium text-[#0A0B0D] hover:bg-[#F5F7FA]">Calendario IRS 2027</a>
+              <a href="/tablas/" class="rounded-xl px-3.5 py-2.5 font-medium text-[#0A0B0D] hover:bg-[#F5F7FA]">Tablas de Impuestos</a>
+              <a href="/escenarios/" class="rounded-xl px-3.5 py-2.5 font-medium text-[#0A0B0D] hover:bg-[#F5F7FA]">Escenarios Reales</a>
+              <a href="/guides/" class="rounded-xl px-3.5 py-2.5 font-medium text-[#0A0B0D] hover:bg-[#F5F7FA]">Guías en Español</a>
+              <a href="/about/" class="rounded-xl px-3.5 py-2.5 font-medium text-[#5B616E] hover:bg-[#F5F7FA]">Acerca de</a>
+            </div>
+          </details>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <NextStepStrip items={nextSteps} hide={hideNextSteps || pageType === '404'} />
+
+    <!-- Coinbase-style light footer + legal band -->
+    <footer class="border-t border-[#EEF0F3] bg-white text-[#5B616E]">
+      <div class="mx-auto max-w-[1200px] px-4 sm:px-6 py-14">
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-8 text-[14px]">
+          <div class="col-span-2 md:col-span-1 space-y-3">
+            <a href="/" class="inline-flex items-center gap-2">
+              <span class="flex h-7 w-7 items-center justify-center rounded-full bg-[#0052FF] text-white text-[11px] font-semibold">R27</span>
+              <span class="text-[17px] font-semibold text-[#0052FF]">reembolso2027</span>
+            </a>
+            <p class="text-[13px] leading-relaxed text-[#5B616E]">
+              Estimador independiente de reembolso federal del IRS 2027 en español. Todo se calcula localmente en tu navegador sin pedir tu SSN.
+            </p>
+          </div>
+
+          <div class="space-y-2.5">
+            <h3 class="text-[13px] font-semibold text-[#0A0B0D]">Herramientas</h3>
+            <ul class="space-y-2 text-[14px]">
+              <li><a href="/#calculadora" class="hover:text-[#0052FF]">Calculadora IRS 2027</a></li>
+              <li><a href="/calendario/" class="hover:text-[#0052FF]">Calendario de Pagos</a></li>
+              <li><a href="/tablas/" class="hover:text-[#0052FF]">Tablas y Tramos 2027</a></li>
+              <li><a href="/escenarios/" class="hover:text-[#0052FF]">Todos los Escenarios</a></li>
+            </ul>
+          </div>
+
+          <div class="space-y-2.5">
+            <h3 class="text-[13px] font-semibold text-[#0A0B0D]">Escenarios Populares</h3>
+            <ul class="space-y-2 text-[14px]">
+              <li><a href="/escenarios/con-hijos/" class="hover:text-[#0052FF]">Reembolso con Hijos</a></li>
+              <li><a href="/escenarios/horas-extras/" class="hover:text-[#0052FF]">Horas Extras y Propinas</a></li>
+              <li><a href="/escenarios/itin-dependientes/" class="hover:text-[#0052FF]">Declarar con ITIN</a></li>
+              <li><a href="/escenarios/eitc-2027/" class="hover:text-[#0052FF]">Crédito EITC 2027</a></li>
+            </ul>
+          </div>
+
+          <div class="space-y-2.5">
+            <h3 class="text-[13px] font-semibold text-[#0A0B0D]">Guías IRS 2027</h3>
+            <ul class="space-y-2 text-[14px]">
+              <li><a href="/guides/cuando-llega-mi-reembolso-2027/" class="hover:text-[#0052FF]">Cuándo llega el reembolso</a></li>
+              <li><a href="/guides/ley-path-fechas-2027/" class="hover:text-[#0052FF]">Fechas Ley PATH 2027</a></li>
+              <li><a href="/guides/credito-tributario-hijos-2027/" class="hover:text-[#0052FF]">Crédito por Hijos $2,200</a></li>
+              <li><a href="/guides/como-llenar-w4-2027/" class="hover:text-[#0052FF]">Cómo llenar el W-4</a></li>
+            </ul>
+          </div>
+
+          <div class="space-y-2.5">
+            <h3 class="text-[13px] font-semibold text-[#0A0B0D]">Legal y Transparencia</h3>
+            <ul class="space-y-2 text-[14px]">
+              <li><a href="/about/" class="hover:text-[#0052FF]">Acerca de y Metodología</a></li>
+              <li><a href="/privacy/" class="hover:text-[#0052FF]">Política de Privacidad</a></li>
+              <li><a href="/terms/" class="hover:text-[#0052FF]">Términos de Uso</a></li>
+              <li><a href="/refund/" class="hover:text-[#0052FF]">Divulgación y Afiliados</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="border-t border-[#EEF0F3] bg-[#F5F7FA]">
+        <div class="mx-auto max-w-[1200px] px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[12px] text-[#7C828A]">
+          <p>
+            © {SITE.year} Reembolso2027.com. Herramienta educativa independiente; no estamos afiliados con el IRS ni el Departamento del Tesoro. Verifica siempre las reglas vigentes en <a href="https://www.irs.gov/es" target="_blank" rel="noopener noreferrer" class="underline text-[#5B616E]">irs.gov/es</a>.
+          </p>
+          <span class="shrink-0">Español (EE. UU.) · USD ($)</span>
+        </div>
+      </div>
+    </footer>
+
+    <SiteTelemetry site={SITE} />
+  </body>
+</html>

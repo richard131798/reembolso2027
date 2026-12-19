@@ -1,0 +1,65 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+
+const aboutLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: `Acerca de ${SITE.name}`,
+  url: `${SITE.url}/about/`,
+  inLanguage: 'es-US',
+  mainEntity: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: SITE.url,
+    logo: `${SITE.url}/og-cover.png`,
+    email: SITE.email,
+    description: SITE.description,
+  },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Acerca de', item: `${SITE.url}/about/` },
+  ],
+};
+---
+
+<BaseLayout
+  title="Acerca de Reembolso2027 y Metodología IRS"
+  description="Conoce nuestra metodología para calcular el reembolso federal IRS 2027 en español, nuestras fuentes en irs.gov/es y nuestra política editorial."
+  jsonLd={[aboutLd, breadcrumbLd]}
+>
+  <section class="mx-auto max-w-[820px] px-4 sm:px-6 py-14 space-y-6 text-[15px] leading-relaxed text-[#5B616E]">
+    <span class="cb-badge">Transparencia y Metodología</span>
+    <h1 class="cb-display text-[36px] sm:text-[44px] text-[#0A0B0D]">Acerca de Reembolso2027</h1>
+
+    <p>
+      <strong class="text-[#0A0B0D]">Reembolso2027.com</strong> es una herramienta independiente en español diseñada para ayudar a los contribuyentes en Estados Unidos a estimar su reembolso federal del Año Fiscal 2026 (temporada de declaración 2027) de forma clara, privada y sin registros obligatorios.
+    </p>
+
+    <div class="cb-card p-6 space-y-3">
+      <h2 class="text-[20px] text-[#0A0B0D]">Cómo calculamos tus estimaciones</h2>
+      <ul class="list-disc pl-5 space-y-2 text-[14px]">
+        <li>Usamos los tramos federales progresivos (10% a 37%), la deducción estándar ($16,100 soltero / $24,150 cabeza de familia / $32,200 casados en conjunto) y los parámetros del Crédito Tributario por Hijos ($2,200 / ACTC $1,700) y EITC basados en publicaciones oficiales del IRS (<a href="https://www.irs.gov/es" target="_blank" rel="noopener noreferrer" class="text-[#0052FF] underline">irs.gov/es</a>).</li>
+        <li>Todos los cálculos se ejecutan localmente en tu navegador web. Nunca solicitamos ni almacenamos tu SSN, ITIN, dirección postal ni copias de tus Formularios W-2.</li>
+        <li>Diferenciamos claramente entre créditos reembolsables (ACTC, EITC) y créditos no reembolsables (CTC base, ODC de $500) y alertamos cuando aplica la retención legal de la Ley PATH.</li>
+      </ul>
+    </div>
+
+    <div class="cb-card-soft p-6 space-y-2">
+      <h2 class="text-[18px] text-[#0A0B0D]">Aviso de independencia</h2>
+      <p class="text-[14px]">
+        Reembolso2027.com es un proyecto editorial independiente. No estamos afiliados, respaldados ni asociados con el Servicio de Impuestos Internos (IRS), el Departamento del Tesoro de Estados Unidos ni ninguna agencia gubernamental.
+      </p>
+    </div>
+
+    <p>
+      ¿Encontraste una corrección o tienes una sugerencia? Escríbenos a{' '}
+      <a href={`mailto:${SITE.email}`} class="font-semibold text-[#0052FF] underline">{SITE.email}</a>.
+    </p>
+  </section>
+</BaseLayout>

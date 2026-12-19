@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout
+  title="Política de Privacidad | Reembolso2027"
+  description="Política de privacidad de Reembolso2027: cálculos 100% locales en el navegador sin recopilar SSN ni W-2, analítica agregada y derechos del usuario."
+>
+  <section class="mx-auto max-w-[820px] px-4 sm:px-6 py-14 space-y-6 text-[15px] leading-relaxed text-[#5B616E]">
+    <span class="cb-badge">Última actualización: Diciembre 2026</span>
+    <h1 class="cb-display text-[36px] sm:text-[44px] text-[#0A0B0D]">Política de Privacidad</h1>
+
+    <p>
+      En <strong class="text-[#0A0B0D]">{SITE.name}</strong> ({SITE.domain}) diseñamos nuestra calculadora con un principio estricto de privacidad local: los números salariales, retenciones y dependientes que escribes en la calculadora se procesan exclusivamente dentro de tu navegador y nunca se envían a nuestros servidores.
+    </p>
+
+    <h2 class="text-[22px] text-[#0A0B0D] pt-2">1. Datos que NO recopilamos</h2>
+    <ul class="list-disc pl-5 space-y-1.5 text-[14px]">
+      <li>No pedimos ni almacenamos tu Número de Seguro Social (SSN), ITIN, fecha de nacimiento ni dirección física.</li>
+      <li>No subimos ni guardamos Formularios W-2, 1099 ni documentos bancarios.</li>
+      <li>No exigimos crear cuenta ni entregar tu correo electrónico para usar la calculadora o descargar la tarjeta PNG.</li>
+    </ul>
+
+    <h2 class="text-[22px] text-[#0A0B0D] pt-2">2. Analítica agregada y cookies técnicas</h2>
+    <p>
+      Utilizamos medición agregada de tráfico (Google Analytics, Microsoft Clarity y telemetría de primera parte sin datos personales) para entender qué guías y herramientas resultan más útiles y corregir errores técnicos. Puedes bloquear o eliminar cookies en cualquier momento desde la configuración de tu navegador.
+    </p>
+
+    <h2 class="text-[22px] text-[#0A0B0D] pt-2">3. Enlaces a terceros</h2>
+    <p>
+      Nuestras páginas incluyen enlaces informativos a <a href="https://www.irs.gov/es" target="_blank" rel="noopener noreferrer" class="text-[#0052FF] underline">irs.gov/es</a> y a plataformas autorizadas de declaración de impuestos mediante rutas <code>/api/go</code>. Al salir de {SITE.domain}, aplican las políticas de privacidad del sitio de destino.
+    </p>
+
+    <h2 class="text-[22px] text-[#0A0B0D] pt-2">4. Contacto y derechos de datos</h2>
+    <p>
+      Si deseas consultar o solicitar la eliminación de cualquier comunicación enviada por correo electrónico, contáctanos en{' '}
+      <a href={`mailto:${SITE.email}`} class="font-semibold text-[#0052FF] underline">{SITE.email}</a>.
+    </p>
+  </section>
+</BaseLayout>

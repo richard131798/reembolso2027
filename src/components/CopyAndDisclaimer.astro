@@ -1,0 +1,79 @@
+---
+interface Props {
+  textoCopiar: string;
+  etiquetaCopiar?: string;
+  ctaHref?: string;
+  ctaLabel?: string;
+}
+
+const {
+  textoCopiar,
+  etiquetaCopiar = 'Copiar resumen IRS 2027',
+  ctaHref = '/#calculadora',
+  ctaLabel = 'Abrir calculadora con estos datos →',
+} = Astro.props;
+---
+
+<div class="space-y-4 no-print">
+  <div class="flex flex-wrap items-center gap-3">
+    <a href={ctaHref} class="cb-pill-primary h-11 px-5 text-[14px]">
+      {ctaLabel}
+    </a>
+    <button
+      type="button"
+      class="cb-pill-secondary h-11 px-5 text-[14px] cursor-pointer js-safe-copy"
+      data-copy-text={textoCopiar}
+    >
+      {etiquetaCopiar}
+    </button>
+    <span class="text-[13px] font-medium text-[#0052FF] js-copy-feedback" aria-live="polite"></span>
+  </div>
+
+  <div class="rounded-2xl border border-[#DEE1E6] bg-[#F5F7FA] p-4 text-[13px] leading-relaxed text-[#5B616E]">
+    <strong class="text-[#0A0B0D]">Aviso informativo (YMYL / IRS):</strong> Los cálculos y fechas mostrados en Reembolso2027.com son estimaciones educativas para el Año Fiscal 2026 (temporada de declaración 2027) y no constituyen asesoría fiscal ni legal oficial. Antes de enviar tu Formulario 1040, verifica siempre las publicaciones vigentes en{' '}
+    <a href="https://www.irs.gov/es" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#0052FF] underline">
+      irs.gov/es
+    </a>{' '}
+    o consulta a un contador público (CPA) o Agente Inscrito (EA).
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    if (window.__safeCopyBound) return;
+    window.__safeCopyBound = true;
+    function fallback(str) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = str;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+    document.addEventListener('click', function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('.js-safe-copy') : null;
+      if (!btn) return;
+      var txt = btn.getAttribute('data-copy-text') || '';
+      var fb = btn.parentElement ? btn.parentElement.querySelector('.js-copy-feedback') : null;
+      var done = function (ok) {
+        if (fb) {
+          fb.textContent = ok ? 'Copiado al portapapeles.' : 'No se pudo copiar.';
+          setTimeout(function () { if (fb) fb.textContent = ''; }, 2800);
+        }
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(txt).then(function () { done(true); }).catch(function () { done(fallback(txt)); });
+      } else {
+        done(fallback(txt));
+      }
+    });
+  })();
+</script>
